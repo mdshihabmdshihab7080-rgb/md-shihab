@@ -1,368 +1,2565 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#0b0d17">
-<title>এডমিন প্যানেল</title>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0}
-[hidden]{display:none!important}
-:root{--bg:#0b0d17;--card:#141828;--card2:#1a1f35;--line:rgba(255,255,255,.09);--txt:#eef1ff;--muted:#8f98ba;--ac:#7c5cff;--cy:#00d4ff;--pk:#ff4d8d;--gr:#4be3a4}
-body{font-family:'Hind Siliguri','Poppins',system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;display:flex;justify-content:center}
-body::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(600px 380px at 10% -5%,rgba(124,92,255,.28),transparent 62%),radial-gradient(500px 380px at 100% 0,rgba(0,212,255,.14),transparent 62%)}
-.wrap{position:relative;width:100%;max-width:720px;padding:0 16px 40px}
-.logo{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:20px;background:linear-gradient(135deg,var(--ac),var(--cy));box-shadow:0 8px 22px -8px rgba(124,92,255,.9)}
-.login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:14px;max-width:380px;margin:0 auto}
-.login h1{margin:8px 0 0;font:700 24px 'Poppins','Hind Siliguri'}
-.login p{margin:0 0 6px;color:var(--muted);font-size:13.5px}
-.hdr{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:14px 0 10px;background:linear-gradient(180deg,rgba(11,13,23,.97) 75%,transparent)}
-.hdr b{flex:1;font:700 17px 'Poppins','Hind Siliguri'}
-.hdr b small{display:block;font:500 11px 'Hind Siliguri';color:var(--muted)}
-label{display:block;margin:12px 0 6px;font-size:12.5px;font-weight:600;color:#b9c2e0}
-input,textarea{width:100%;padding:12px 14px;border-radius:13px;background:var(--card2);border:1px solid var(--line);color:var(--txt);font:500 14px 'Hind Siliguri';outline:0}
-textarea{min-height:120px;resize:vertical;font:12.5px/1.5 ui-monospace,Menlo,monospace}
-input:focus,textarea:focus{border-color:var(--ac)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 20px;border:0;border-radius:13px;font:700 14px 'Hind Siliguri';color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--ac),#5a7bff)}
-.btn:active{transform:scale(.97)}
-.btn.sec{background:rgba(255,255,255,.08);border:1px solid var(--line)}
-.btn.full{width:100%;margin-top:16px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 14px}
-.stat{padding:14px 12px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
-.stat b{display:block;font:700 22px 'Poppins'}
-.stat span{font-size:11.5px;color:var(--muted)}
-.tabs{display:flex;gap:6px;padding:5px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
-.tab{flex:1;white-space:nowrap;padding:10px 14px;border:0;border-radius:12px;background:none;color:var(--muted);font:600 13px 'Hind Siliguri';cursor:pointer}
-.tab.on{color:#fff;background:rgba(124,92,255,.22)}
-.pane{display:none}.pane.on{display:block;animation:in .25s both}
-@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.card{padding:16px;border-radius:20px;background:var(--card);border:1px solid var(--line);margin-bottom:16px}
-.card h3{margin:0 0 4px;font-size:15.5px}
-.card .hint{margin:0 0 4px;font-size:12.5px;color:var(--muted);line-height:1.6}
-.prev{display:none;margin-top:10px;width:130px;aspect-ratio:1;border-radius:14px;object-fit:contain;background:#0d1020;border:1px solid var(--line)}
-.adbox{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:15px;background:linear-gradient(135deg,rgba(255,77,141,.12),rgba(255,122,92,.08));border:1px solid rgba(255,77,141,.3)}
-.adbox label{flex:1;margin:0;font-size:13px;line-height:1.4}
-.adbox label small{display:block;margin-top:3px;font-weight:500;font-size:11.5px;color:var(--muted)}
-.adbox input{width:84px;text-align:center;font-weight:700;font-size:17px;padding:10px}
-.vrow{display:flex;gap:12px;align-items:center;padding:10px;border-radius:16px;background:var(--card2);border:1px solid var(--line);margin-top:10px}
-.vrow img{width:64px;aspect-ratio:1;object-fit:contain;border-radius:11px;background:#0d1020;flex:none}
-.vrow .t{flex:1;min-width:0}
-.vrow h4{margin:0 0 4px;font-size:14px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.vrow small{color:var(--muted);font-size:11.5px}
-.tag{display:inline-block;margin-left:4px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;color:#ffd0e2;background:rgba(255,77,141,.18);border:1px solid rgba(255,77,141,.35)}
-.tag.free{color:var(--gr);background:rgba(75,227,164,.12);border-color:rgba(75,227,164,.35)}
-.ib{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#dfe5ff;cursor:pointer;font-size:16px}
-.ib.del{color:#ff8fa8;border-color:rgba(255,77,141,.35)}
-.urow{display:flex;align-items:center;gap:12px;padding:10px 0;content-visibility:auto;contain-intrinsic-size:auto 58px;border-bottom:1px solid var(--line)}
-.urow:last-child{border:0}
-.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--pk),var(--ac));font-weight:700;overflow:hidden;flex:none}
-.av img{width:100%;height:100%;object-fit:cover}
-.urow small{display:block;color:var(--muted);font-size:11.5px}
-.err{color:#ff8fa8;font-size:13px;min-height:18px}
-.empty{text-align:center;padding:30px;color:var(--muted);font-size:13.5px}
-.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:99;padding:11px 20px;border-radius:999px;font-size:13px;font-weight:600;background:#1c2140;border:1px solid var(--line);animation:in .3s both}
-.sw{position:relative;width:56px;height:32px;flex:none;cursor:pointer;margin:0}
-.sw input{display:none}
-.sw i{position:absolute;inset:0;border-radius:999px;background:#2a3050;border:1px solid var(--line);transition:.3s}
-.sw i::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.4);transition:.3s}
-.sw input:checked+i{background:linear-gradient(135deg,var(--ac),var(--cy));box-shadow:0 0 18px rgba(0,212,255,.5)}
-.sw input:checked+i::after{transform:translateX(24px)}
-select{width:100%;padding:12px 14px;border-radius:13px;background:var(--card2);border:1px solid var(--line);color:var(--txt);font:500 14px 'Hind Siliguri';outline:0}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProDesign Studio | প্রফেশনাল গ্রাফিক্স ডিজাইন স্টুডিও</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Bengali & English Premium Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Montserrat:wght@400;600;700;800&family=Noto+Sans+Bengali:wght@300;400;600;700;800&family=Noto+Serif+Bengali:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Hind Siliguri"', '"Poppins"', 'sans-serif'],
+                        bengali: ['"Noto Sans Bengali"', '"Hind Siliguri"', 'sans-serif'],
+                    },
+                    colors: {
+                        studio: {
+                            950: '#0b0d10',
+                            900: '#12151a',
+                            850: '#181c23',
+                            800: '#1e232c',
+                            700: '#2a313d',
+                            600: '#3a4354',
+                            accent: '#6366f1',
+                            accentHover: '#4f46e5',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar for Dark Studio Feel */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #12151a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2a313d;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3a4354;
+        }
+
+        /* Checkerboard Transparency Pattern */
+        .checkerboard {
+            background-color: #1e232c;
+            background-image: 
+                linear-gradient(45deg, #262c37 25%, transparent 25%), 
+                linear-gradient(-45deg, #262c37 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #262c37 75%), 
+                linear-gradient(-45deg, transparent 75%, #262c37 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+
+        /* Workspace Dot Grid */
+        .workspace-grid {
+            background-color: #0b0d10;
+            background-image: radial-gradient(#252b36 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Custom Range Sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #2a313d;
+            height: 5px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #6366f1;
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+            transition: transform 0.1s;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* Color Input Styling */
+        input[type="color"] {
+            -webkit-appearance: none;
+            border: none;
+            padding: 0;
+            background: none;
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+        input[type="color"]::-webkit-color-swatch {
+            border: 1px solid #3a4354;
+            border-radius: 6px;
+        }
+
+        /* Selection & Canvas Overlay Styles */
+        .canvas-wrapper {
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08);
+            transform-origin: center center;
+            transition: box-shadow 0.2s ease;
+        }
+
+        .no-select {
+            user-select: none;
+            -webkit-user-select: none;
+        }
+    </style>
 </head>
-<body>
+<body class="bg-studio-950 text-gray-100 font-sans h-screen w-screen overflow-hidden flex flex-col no-select">
 
-<!-- LOGIN -->
-<div class="wrap" id="login">
-  <form class="login" id="lf">
-    <div class="logo">🛡️</div>
-    <h1>এডমিন লগইন</h1>
-    <p>শুধু অ্যাডমিনের জন্য। ইমেইল ও পাসওয়ার্ড দিন।</p>
-    <input id="em" type="email" placeholder="ইমেইল" required autocomplete="username">
-    <input id="pw" type="password" placeholder="পাসওয়ার্ড" required autocomplete="current-password">
-    <div class="err" id="err"></div>
-    <button class="btn" type="submit">লগইন করুন</button>
-  </form>
-</div>
+    <!-- ==================== TOP HEADER / MENU BAR ==================== -->
+    <header class="h-14 bg-studio-900 border-b border-studio-800 px-3 flex items-center justify-between z-30 shrink-0">
+        <!-- Left: Brand & Project Actions -->
+        <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-purple-600 px-3 py-1.5 rounded-xl shadow-lg shadow-indigo-500/20">
+                <i data-lucide="layers" class="w-5 h-5 text-white"></i>
+                <span class="font-bold text-sm tracking-wide text-white">ProDesign <span class="font-normal opacity-80">Studio</span></span>
+            </div>
 
-<!-- PANEL -->
-<div class="wrap" id="panel" hidden>
-  <div class="hdr"><div class="logo">🎬</div><b>এডমিন প্যানেল<small id="who"></small></b><button class="btn sec" id="out" style="padding:9px 14px">লগআউট</button></div>
+            <!-- Project Name Input -->
+            <div class="hidden sm:flex items-center bg-studio-850 border border-studio-700 rounded-lg px-2.5 py-1 focus-within:border-indigo-500">
+                <input type="text" id="projectNameInput" value="নতুন প্রজেক্ট (Untitled Design)" 
+                    class="bg-transparent text-xs font-medium text-gray-200 focus:outline-none w-44 md:w-52">
+                <i data-lucide="edit-3" class="w-3.5 h-3.5 text-gray-400"></i>
+            </div>
 
-  <div class="stats">
-    <div class="stat"><b id="sV">0</b><span>মোট ভিডিও</span></div>
-    <div class="stat"><b id="sW">0</b><span>মোট ভিউ</span></div>
-    <div class="stat"><b id="sU">0</b><span>মোট ইউজার</span></div>
-  </div>
+            <!-- Artboard Size Preset Selector -->
+            <div class="hidden lg:flex items-center gap-1.5 bg-studio-850 border border-studio-700 rounded-lg px-2 py-1">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-indigo-400"></i>
+                <select id="presetSelect" class="bg-transparent text-xs text-gray-200 focus:outline-none cursor-pointer">
+                    <option value="1080x1080" class="bg-studio-900">Instagram Post (1080 × 1080)</option>
+                    <option value="1280x720" class="bg-studio-900">YouTube Thumbnail (1280 × 720)</option>
+                    <option value="1080x1920" class="bg-studio-900">Instagram Story / Reel (1080 × 1920)</option>
+                    <option value="1200x628" class="bg-studio-900">Facebook Banner / Ad (1200 × 628)</option>
+                    <option value="794x1123" class="bg-studio-900">A4 Poster / Flyer (794 × 1123)</option>
+                    <option value="1050x600" class="bg-studio-900">Business Card (1050 × 600)</option>
+                    <option value="custom" class="bg-studio-900">কাস্টম সাইজ (Custom Size)...</option>
+                </select>
+            </div>
+        </div>
 
-  <div class="tabs">
-    <button class="tab on" data-t="videos">🎬 ভিডিও</button>
-    <button class="tab" data-t="ads">💰 বিজ্ঞাপন</button>
-    <button class="tab" data-t="bot"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-3px;margin-right:5px"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>টেলিগ্রাম</button>
-    <button class="tab" data-t="users">👥 ইউজার</button>
-  </div>
+        <!-- Center: History (Undo/Redo), Grid & Zoom Controls -->
+        <div class="flex items-center gap-1.5 bg-studio-850 p-1 rounded-xl border border-studio-800">
+            <button id="btnUndo" title="পূর্বাবস্থায় ফিরুন (Ctrl+Z)" class="p-1.5 rounded-lg hover:bg-studio-700 text-gray-300 disabled:opacity-35 disabled:pointer-events-none transition">
+                <i data-lucide="undo-2" class="w-4 h-4"></i>
+            </button>
+            <button id="btnRedo" title="পুনরায় করুন (Ctrl+Y)" class="p-1.5 rounded-lg hover:bg-studio-700 text-gray-300 disabled:opacity-35 disabled:pointer-events-none transition">
+                <i data-lucide="redo-2" class="w-4 h-4"></i>
+            </button>
+            <div class="h-4 w-[1px] bg-studio-700 mx-1"></div>
+            <button id="btnToggleGrid" title="গ্রিড লাইন (Toggle Grid)" class="p-1.5 rounded-lg hover:bg-studio-700 text-gray-300 transition">
+                <i data-lucide="grid" class="w-4 h-4"></i>
+            </button>
+            <button id="btnClearCanvas" title="নতুন ক্যানভাস (Clear All)" class="p-1.5 rounded-lg hover:bg-red-500/20 hover:text-red-400 text-gray-300 transition">
+                <i data-lucide="file-plus" class="w-4 h-4"></i>
+            </button>
+            <div class="hidden md:flex items-center gap-1 pl-1 border-l border-studio-700">
+                <button id="btnZoomOut" title="Zoom Out" class="p-1 rounded hover:bg-studio-700 text-gray-300">
+                    <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                </button>
+                <span id="zoomLabel" class="text-xs font-mono w-11 text-center text-gray-200 cursor-pointer" title="Reset Zoom">60%</span>
+                <button id="btnZoomIn" title="Zoom In" class="p-1 rounded hover:bg-studio-700 text-gray-300">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+        </div>
 
-  <!-- Videos -->
-  <div class="pane on" id="t-videos">
-    <form class="card" id="vf">
-      <h3 id="fTitle">নতুন ভিডিও আপলোড</h3>
-      <label>ভিডিওর টাইটেল</label>
-      <input id="vt" placeholder="যেমন: ভিডিওতে সব দেখিয়ে দিল" required>
-      <label>ভিডিও কোড / লিংক / এম্বেড কোড</label>
-      <textarea id="vc" style="min-height:78px" placeholder="যেকোনো একটি দিন:&#10;• ghO6wA_GC-3Aj  (Fembed কোড)&#10;• 1250767562  (Vimeo ID)&#10;• <iframe src=&quot;...&quot;></iframe>&#10;• YouTube / Vimeo / .mp4 লিংক" required></textarea>
-      <p class="hint" style="margin-top:6px">iframe কোড পেস্ট করলে নিজে থেকে লিংক বের করে নেবে। Vimeo ছাড়া অন্য ভিডিওতে থাম্বনেইল লিংক দেওয়া লাগবে।</p>
+        <!-- Right: Save Project & Export -->
+        <div class="flex items-center gap-2">
+            <!-- Mobile Right Panel Toggle -->
+            <button id="btnMobileInspector" class="md:hidden p-2 rounded-lg bg-studio-800 text-gray-200 border border-studio-700">
+                <i data-lucide="sliders" class="w-4 h-4"></i>
+            </button>
 
-      <div class="adbox">
-        <label for="vad">🔓 এই ভিডিও আনলক করতে কয়টি বিজ্ঞাপন দেখতে হবে?<small>১–১০ লিখুন · ০ = ফ্রি ভিডিও · খালি = সাধারণ সেটিং (বিজ্ঞাপন ট্যাব)</small></label>
-        <input id="vad" type="number" min="0" max="10" inputmode="numeric" placeholder="—">
-      </div>
+            <button id="btnSaveJson" title="প্রজেক্ট সেভ করুন (.json)" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-studio-800 hover:bg-studio-700 border border-studio-700 text-xs font-medium text-gray-200 transition">
+                <i data-lucide="save" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span>সেভ</span>
+            </button>
+            <label title="প্রজেক্ট ওপেন করুন (.json)" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-studio-800 hover:bg-studio-700 border border-studio-700 text-xs font-medium text-gray-200 cursor-pointer transition">
+                <i data-lucide="folder-open" class="w-3.5 h-3.5 text-amber-400"></i>
+                <span>ওপেন</span>
+                <input type="file" id="inputLoadJson" accept=".json" class="hidden">
+            </label>
+            <button id="btnOpenExport" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white shadow-lg shadow-indigo-600/30 transition">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>এক্সপোর্ট</span>
+            </button>
+        </div>
+    </header>
 
-      <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="vn" style="width:auto"> প্লেয়ার না চললে এটা চালু করুন (পপআপ সুরক্ষা বন্ধ হবে)</label>
-      <label>ভিডিওর মাপ (রেশিও)</label>
-      <select id="vr"><option value="">অটো (Vimeo/ফাইল নিজে ধরবে)</option><option value="16:9">16:9 — আড়াআড়ি</option><option value="9:16">9:16 — লম্বা (রিলস)</option><option value="4:5">4:5</option><option value="1:1">1:1 — চৌকো</option></select>
-      <label>থাম্বনেইল লিংক (খালি রাখলে অটো নেবে)</label>
-      <input id="vh" type="url" placeholder="https://...jpg">
-      <img class="prev" id="prev" alt="">
-      <div style="display:flex;gap:10px;margin-top:6px">
-        <button class="btn full" id="vs" type="submit">⬆ আপলোড করুন</button>
-        <button class="btn sec full" id="vx" type="button" hidden>বাতিল</button>
-      </div>
-    </form>
-    <div class="card"><h3>আপলোড করা ভিডিও</h3><div id="vl"></div></div>
-  </div>
+    <!-- ==================== MAIN STUDIO WORKSPACE ==================== -->
+    <div class="flex-1 flex overflow-hidden relative">
 
-  <!-- Ads -->
-  <div class="pane" id="t-ads">
-    <div class="card">
-      <div style="display:flex;align-items:center;gap:12px">
-        <div style="flex:1"><h3>রিওয়ার্ডেড বিজ্ঞাপন (SDK)</h3><p class="hint" style="margin:0">চালু: ভিডিও আনলকে বিজ্ঞাপন দেখাবে।</p></div>
-        <label class="sw"><input type="checkbox" id="adOn"><i></i></label>
-      </div>
-      <div style="display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
-        <div style="flex:1"><h3>লিংক এড</h3><p class="hint" style="margin:0">চালু: ইউজার লিংকে ঢুকে ফিরে এলে ৫ সেকেন্ড কাউন্টডাউন শেষে এড গণনা হবে।</p></div>
-        <label class="sw"><input type="checkbox" id="lkOn"><i></i></label>
-      </div>
-      <label>লিংক এডের URL</label>
-      <input id="lkUrl" type="url" placeholder="https://...">
-      <button class="btn sec full" id="lkSave" style="margin-top:10px">লিংক সেভ করুন</button>
-      <p class="hint" style="margin-top:10px">দুটো সুইচ একসাথে চালু থাকলে এড পর্যায়ক্রমে আসবে: ১ম রিওয়ার্ডেড বিজ্ঞাপন, ২য় লিংক এড, ৩য় বিজ্ঞাপন, ৪র্থ লিংক এড... দুটোই বন্ধ থাকলে সব ভিডিও ফ্রি।</p>
-      <label style="margin-top:18px">সাধারণ সেটিং: কয়টি বিজ্ঞাপন দেখতে হবে? (১–১০)</label>
-      <input id="adN" type="number" min="1" max="10" placeholder="যেমন: 2">
-      <p class="hint" style="margin-top:6px">যে ভিডিওতে আলাদা সংখ্যা দেওয়া নেই, সেগুলোতে এই সংখ্যা কাজ করবে।</p>
-      <button class="btn full" id="adSave">সংখ্যা সেভ করুন</button>
+        <!-- 1. LEFT VERTICAL TOOL DOCK -->
+        <aside class="w-16 bg-studio-900 border-r border-studio-800 flex flex-col items-center py-3 gap-2 z-20 shrink-0 overflow-y-auto">
+            <button data-tool="select" class="tool-btn active group flex flex-col items-center justify-center w-12 h-12 rounded-xl bg-indigo-600 text-white shadow-md transition" title="সিলেক্ট ও মুভ (Select - V)">
+                <i data-lucide="mouse-pointer-2" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-0.5 font-medium">সিলেক্ট</span>
+            </button>
+
+            <button data-tool="templates" class="tool-btn flex flex-col items-center justify-center w-12 h-12 rounded-xl text-gray-400 hover:bg-studio-800 hover:text-white transition" title="রেডিমেড টেমপ্লেট (Templates)">
+                <i data-lucide="layout-template" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-0.5 font-medium">টেমপ্লেট</span>
+            </button>
+
+            <button data-tool="text" class="tool-btn flex flex-col items-center justify-center w-12 h-12 rounded-xl text-gray-400 hover:bg-studio-800 hover:text-white transition" title="টেক্সট যোগ করুন (Text - T)">
+                <i data-lucide="type" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-0.5 font-medium">টেক্সট</span>
+            </button>
+
+            <button data-tool="shapes" class="tool-btn flex flex-col items-center justify-center w-12 h-12 rounded-xl text-gray-400 hover:bg-studio-800 hover:text-white transition" title="শেপ ও ভেক্টর (Shapes)">
+                <i data-lucide="shapes" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-0.5 font-medium">শেপ</span>
+            </button>
+
+            <button data-tool="brush" class="tool-btn flex flex-col items-center justify-center w-12 h-12 rounded-xl text-gray-400 hover:bg-studio-800 hover:text-white transition" title="ফ্রিহ্যান্ড ব্রাশ (Brush - B)">
+                <i data-lucide="brush" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-0.5 font-medium">ব্রাশ</span>
+            </button>
+
+            <button data-tool="image" class="tool-btn flex flex-col items-center justify-center w-12 h-12 rounded-xl text-gray-400 hover:bg-studio-800 hover:text-white transition" title="ছবি আপলোড (Upload Image)">
+                <i data-lucide="image-plus" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-0.5 font-medium">ছবি</span>
+            </button>
+
+            <button data-tool="stickers" class="tool-btn flex flex-col items-center justify-center w-12 h-12 rounded-xl text-gray-400 hover:bg-studio-800 hover:text-white transition" title="স্টিকার ও ব্যাজ (Stickers)">
+                <i data-lucide="sparkles" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-0.5 font-medium">স্টিকার</span>
+            </button>
+
+            <div class="mt-auto pt-2 border-t border-studio-800 flex flex-col items-center gap-2">
+                <button id="btnCanvasSettings" class="flex flex-col items-center justify-center w-12 h-12 rounded-xl text-gray-400 hover:bg-studio-800 hover:text-white transition" title="ক্যানভাস ব্যাকগ্রাউন্ড ও সাইজ">
+                    <i data-lucide="palette" class="w-5 h-5"></i>
+                    <span class="text-[10px] mt-0.5 font-medium">ক্যানভাস</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- 2. EXPANDABLE LEFT RESOURCE DRAWER (Templates, Shapes, Brush, Stickers, Canvas BG) -->
+        <div id="leftDrawer" class="hidden w-72 bg-studio-900 border-r border-studio-800 flex-col z-20 shrink-0 shadow-2xl">
+            <div class="h-11 px-4 border-b border-studio-800 flex items-center justify-between">
+                <h2 id="drawerTitle" class="text-xs font-bold uppercase tracking-wider text-indigo-400">রিসোর্স প্যানেল</h2>
+                <button id="btnCloseDrawer" class="p-1 rounded-lg hover:bg-studio-800 text-gray-400 hover:text-white">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div id="drawerContent" class="flex-1 overflow-y-auto p-4 space-y-4">
+                <!-- Dynamic Content Injected by JS -->
+            </div>
+        </div>
+
+        <!-- 3. CENTRAL INTERACTIVE CANVAS WORKSPACE -->
+        <main id="workspaceArea" class="flex-1 workspace-grid relative overflow-hidden flex items-center justify-center">
+            
+            <!-- Floating Quick Alignment Toolbar (Visible when element selected) -->
+            <div id="floatingAlignBar" class="hidden absolute top-3 left-1/2 -translate-x-1/2 bg-studio-900/95 backdrop-blur-md border border-studio-700 rounded-xl px-2.5 py-1.5 flex items-center gap-1 shadow-2xl z-20">
+                <button onclick="studio.alignSelected('left')" title="বামে অ্যালাইন (Align Left)" class="p-1.5 rounded-lg hover:bg-studio-700 text-gray-300"><i data-lucide="align-start-vertical" class="w-4 h-4"></i></button>
+                <button onclick="studio.alignSelected('centerH')" title="মাঝে অনুভূমিক (Center Horizontal)" class="p-1.5 rounded-lg hover:bg-studio-700 text-gray-300"><i data-lucide="align-center-vertical" class="w-4 h-4"></i></button>
+                <button onclick="studio.alignSelected('right')" title="ডানে অ্যালাইন (Align Right)" class="p-1.5 rounded-lg hover:bg-studio-700 text-gray-300"><i data-lucide="align-end-vertical" class="w-4 h-4"></i></button>
+                <div class="h-4 w-[1px] bg-studio-700 mx-1"></div>
+                <button onclick="studio.alignSelected('top')" title="উপরে অ্যালাইন (Align Top)" class="p-1.5 rounded-lg hover:bg-studio-700 text-gray-300"><i data-lucide="align-start-horizontal" class="w-4 h-4"></i></button>
+                <button onclick="studio.alignSelected('centerV')" title="মাঝে উল্লম্ব (Center Vertical)" class="p-1.5 rounded-lg hover:bg-studio-700 text-gray-300"><i data-lucide="align-center-horizontal" class="w-4 h-4"></i></button>
+                <button onclick="studio.alignSelected('bottom')" title="নিচে অ্যালাইন (Align Bottom)" class="p-1.5 rounded-lg hover:bg-studio-700 text-gray-300"><i data-lucide="align-end-horizontal" class="w-4 h-4"></i></button>
+                <div class="h-4 w-[1px] bg-studio-700 mx-1"></div>
+                <button onclick="studio.duplicateSelected()" title="ডুপ্লিকেট (Ctrl+D)" class="p-1.5 rounded-lg hover:bg-studio-700 text-indigo-400"><i data-lucide="copy" class="w-4 h-4"></i></button>
+                <button onclick="studio.deleteSelected()" title="ডিলিট (Delete)" class="p-1.5 rounded-lg hover:bg-red-500/20 text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+
+            <!-- The Artboard Stage -->
+            <div id="canvasStage" class="canvas-wrapper checkerboard relative overflow-hidden">
+                <canvas id="designCanvas"></canvas>
+                <!-- Interactive Selection & Transform Handles Overlay -->
+                <canvas id="overlayCanvas" class="absolute inset-0 pointer-events-auto"></canvas>
+            </div>
+
+            <!-- Bottom Status Pill -->
+            <div class="absolute bottom-3 left-3 bg-studio-900/90 backdrop-blur border border-studio-800 rounded-xl px-3 py-1.5 text-[11px] text-gray-400 flex items-center gap-3 z-10">
+                <span id="canvasDimBadge" class="font-mono text-gray-200">1080 × 1080 px</span>
+                <span>•</span>
+                <span id="activeToolHint">টিপস: স্পেসবার চেপে ড্র্যাগ করলে ক্যানভাস প্যান হবে</span>
+            </div>
+        </main>
+
+        <!-- 4. RIGHT PROPERTIES INSPECTOR & LAYERS PANEL -->
+        <aside id="rightSidebar" class="hidden md:flex w-80 bg-studio-900 border-l border-studio-800 flex-col z-20 shrink-0">
+            
+            <!-- Top Half: Properties Inspector -->
+            <div class="flex-1 flex flex-col overflow-hidden border-b border-studio-800">
+                <div class="h-10 px-4 bg-studio-850 border-b border-studio-800 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-indigo-400"></i>
+                        <span class="text-xs font-bold uppercase tracking-wider text-gray-200">প্রপার্টিজ (Properties)</span>
+                    </div>
+                    <button id="btnCloseMobileInspector" class="md:hidden text-gray-400 hover:text-white">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div id="propertiesPanel" class="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
+                    <!-- Dynamic Properties Content -->
+                </div>
+            </div>
+
+            <!-- Bottom Half: Layers Management Panel -->
+            <div class="h-64 flex flex-col bg-studio-900 shrink-0">
+                <div class="h-10 px-4 bg-studio-850 border-b border-studio-800 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="layers" class="w-3.5 h-3.5 text-emerald-400"></i>
+                        <span class="text-xs font-bold uppercase tracking-wider text-gray-200">লেয়ারসমূহ (Layers)</span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button onclick="studio.moveLayerOrder('up')" title="উপরে আনুন (Bring Forward)" class="p-1 rounded hover:bg-studio-700 text-gray-300">
+                            <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="studio.moveLayerOrder('down')" title="নিচে পাঠান (Send Backward)" class="p-1 rounded hover:bg-studio-700 text-gray-300">
+                            <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="layersList" class="flex-1 overflow-y-auto p-2 space-y-1">
+                    <!-- Dynamic Layer Items -->
+                </div>
+            </div>
+        </aside>
     </div>
-    <div class="card">
-      <h3>ব্যানার বিজ্ঞাপন কোড</h3>
-      <p class="hint">অ্যাড নেটওয়ার্কের পুরো ব্যানার কোড পেস্ট করুন (atOptions + invoke.js)। সাইজ অটো ধরে নেবে।</p>
-      <textarea id="aBanner" placeholder="<script>atOptions = {...}</script><script src=...invoke.js></script>"></textarea>
-      <button class="btn full" data-save="bannerCode" data-from="aBanner">সেভ করুন</button>
+
+    <!-- ==================== EXPORT MODAL ==================== -->
+    <div id="exportModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-studio-900 border border-studio-700 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between border-b border-studio-800 pb-3">
+                <div class="flex items-center gap-2">
+                    <div class="p-2 bg-indigo-600/20 text-indigo-400 rounded-xl">
+                        <i data-lucide="download-cloud" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-white">ডিজাইন এক্সপোর্ট করুন</h3>
+                        <p class="text-xs text-gray-400">হাই-রেজোলিউশন ইমেজ ডাউনলোড</p>
+                    </div>
+                </div>
+                <button id="btnCloseExport" class="p-1.5 rounded-lg hover:bg-studio-800 text-gray-400">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-gray-300 mb-1.5">ফাইল ফরম্যাট (Format)</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" data-format="png" class="export-fmt-btn active py-2.5 px-3 rounded-xl border border-indigo-500 bg-indigo-600/20 text-white text-xs font-semibold flex flex-col items-center">
+                            <span>PNG (স্বচ্ছ / সর্বোচ্চ মান)</span>
+                            <span class="text-[10px] text-indigo-300 font-normal">Transparent Support</span>
+                        </button>
+                        <button type="button" data-format="jpeg" class="export-fmt-btn py-2.5 px-3 rounded-xl border border-studio-700 bg-studio-850 text-gray-300 text-xs font-semibold flex flex-col items-center">
+                            <span>JPG / JPEG (হালকা সাইজ)</span>
+                            <span class="text-[10px] text-gray-400 font-normal">Social Media Ready</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-gray-300 mb-1.5">রেজোলিউশন স্কেল (Resolution Multiplier)</label>
+                    <select id="exportScale" class="w-full bg-studio-850 border border-studio-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+                        <option value="1">1x (Original Size - স্ট্যান্ডার্ড)</option>
+                        <option value="2" selected>2x (Retina / High-Res HD - প্রস্তাবিত)</option>
+                        <option value="3">3x (Ultra Print Quality)</option>
+                    </select>
+                </div>
+
+                <div id="jpgQualityBox" class="hidden">
+                    <div class="flex justify-between text-xs mb-1">
+                        <span class="text-gray-300">ইমেজ কোয়ালিটি (Quality)</span>
+                        <span id="jpgQualityVal" class="text-indigo-400 font-mono">92%</span>
+                    </div>
+                    <input type="range" id="jpgQualitySlider" min="30" max="100" value="92" class="w-full">
+                </div>
+            </div>
+
+            <div class="pt-2 flex gap-2">
+                <button id="btnConfirmDownload" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 transition">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>ডাউনলোড করুন (Download)</span>
+                </button>
+            </div>
+        </div>
     </div>
-    <div class="card">
-      <h3>ভিডিও দেখার বিজ্ঞাপন (Rewarded)</h3>
-      <p class="hint">ভিডিও আনলক করার আগে যে অ্যাড চলে। SDK স্ক্রিপ্ট ট্যাগ পেস্ট করুন, যেমন: &lt;script src="…sdk.js" data-zone="…" data-sdk="show_…"&gt;&lt;/script&gt;</p>
-      <textarea id="aReward" placeholder='<script src="https://libtl.com/sdk.js" data-zone="10107196" data-sdk="show_10107196"></script>'></textarea>
-      <button class="btn full" data-save="rewardCode" data-from="aReward">সেভ করুন</button>
+
+    <!-- ==================== CUSTOM CANVAS SIZE MODAL ==================== -->
+    <div id="customSizeModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-studio-900 border border-studio-700 rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-4">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                <i data-lucide="crop" class="w-4 h-4 text-indigo-400"></i>
+                কাস্টম ক্যানভাস সাইজ (পিক্সেল)
+            </h3>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="text-xs text-gray-400 block mb-1">প্রস্থ (Width px)</label>
+                    <input type="number" id="customWidthInput" value="1200" min="100" max="4000" class="w-full bg-studio-850 border border-studio-700 rounded-xl px-3 py-2 text-xs text-white">
+                </div>
+                <div>
+                    <label class="text-xs text-gray-400 block mb-1">উচ্চতা (Height px)</label>
+                    <input type="number" id="customHeightInput" value="1200" min="100" max="4000" class="w-full bg-studio-850 border border-studio-700 rounded-xl px-3 py-2 text-xs text-white">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button id="btnCancelCustomSize" class="px-3 py-1.5 rounded-xl bg-studio-800 text-xs text-gray-300">বাতিল</button>
+                <button id="btnApplyCustomSize" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-xs font-semibold text-white">প্রয়োগ করুন</button>
+            </div>
+        </div>
     </div>
-    <div class="card">
-      <h3>অতিরিক্ত স্ক্রিপ্ট (Social Bar / Native)</h3>
-      <p class="hint">পুরো অ্যাপে একবার চলবে। দরকার না হলে খালি রাখুন।</p>
-      <textarea id="aExtra" placeholder='<script src="https://...js"></script>'></textarea>
-      <button class="btn full" data-save="extraCode" data-from="aExtra">সেভ করুন</button>
-    </div>
-  </div>
 
-  <!-- Bot -->
-  <div class="pane" id="t-bot">
-    <div class="card">
-      <h3>টেলিগ্রাম বট / মিনি অ্যাপ লিংক</h3>
-      <p class="hint">ইউজার অ্যাপ থেকে শেয়ার করলে এই লিংক দিয়ে ভিডিওর লিংক তৈরি হবে। ক্লিক করলে বটের মিনি অ্যাপে ওই ভিডিওতে চলে যাবে।</p>
-      <label>বট লিংক</label>
-      <input id="bLink" placeholder="https://t.me/YourBot/app  অথবা  @YourBot">
-      <p class="hint" style="margin-top:10px">উদাহরণ শেয়ার লিংক: <span id="bEx" style="color:var(--cy)">—</span></p>
-      <button class="btn full" id="bSave">সেভ করুন</button>
-    </div>
-    <div class="card"><h3>সেটআপ (একবার)</h3>
-      <p class="hint">১) @BotFather → /newapp (বা /mybots → Bot Settings → Configure Mini App)<br>২) Web App URL-এ আপনার ইউজার অ্যাপের (index.html) লিংক দিন<br>৩) যে লিংক পাবেন (t.me/বট/শর্টনেম) সেটা এখানে সেভ করুন</p></div>
-  </div>
+    <!-- Hidden File Input for Image Upload -->
+    <input type="file" id="hiddenImageUpload" accept="image/*" class="hidden">
 
-  <!-- Users -->
-  <div class="pane" id="t-users">
-    <div class="card"><h3>ইউজার তালিকা</h3><p class="hint" id="uHint"></p><div id="ul"></div></div>
-  </div>
-</div>
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-14 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-<div id="toastBox"></div>
+    <!-- ==================== STUDIO CORE ENGINE (JAVASCRIPT) ==================== -->
+    <script>
+        /**
+         * ProDesign Studio Engine
+         * Architecture: Layered Object-Oriented 2D Canvas Engine with Affine Transformations,
+         * Real-time Filters, Gradient Fills, Freehand Brush Strokes, Undo/Redo Stack, and High-Res Export.
+         */
+        class ProDesignStudio {
+            constructor() {
+                // Canvases
+                this.canvas = document.getElementById('designCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.overlay = document.getElementById('overlayCanvas');
+                this.oCtx = this.overlay.getContext('2d');
+                this.stage = document.getElementById('canvasStage');
+                this.workspace = document.getElementById('workspaceArea');
 
-<script>
-const firebaseConfig = {
-  apiKey: "AIzaSyCMpQdz4AqKtIGnHzZROF4libEghCDotzU",
-  authDomain: "bd-tool-box.firebaseapp.com",
-  databaseURL: "https://bd-tool-box-default-rtdb.firebaseio.com",
-  projectId: "bd-tool-box",
-  storageBucket: "bd-tool-box.firebasestorage.app",
-  messagingSenderId: "283895548337",
-  appId: "1:283895548337:web:c91c383d142e4889a39590"
-};
-firebase.initializeApp(firebaseConfig);
-const db = firebase.database(), au = firebase.auth();
-const $ = s => document.querySelector(s);
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function fmt(n){ n = Number(n)||0; const c=(v,u)=>(Math.floor(v*10)/10).toString().replace(/\.0$/,'')+u;
-  return n>=1e9?c(n/1e9,'B'):n>=1e6?c(n/1e6,'M'):n>=1e3?c(n/1e3,'K'):String(n); }
-function toast(m){ const e=document.createElement('div'); e.className='toast'; e.textContent=m; $('#toastBox').appendChild(e); setTimeout(()=>e.remove(),2600); }
+                // Artboard State
+                this.width = 1080;
+                this.height = 1080;
+                this.zoom = 0.55;
+                this.panX = 0;
+                this.panY = 0;
+                this.showGrid = false;
+                this.bgConfig = {
+                    type: 'solid', // 'solid' | 'gradient' | 'transparent'
+                    color1: '#ffffff',
+                    color2: '#e2e8f0',
+                    angle: 135
+                };
 
-/* ---------- Auth ---------- */
-let started = false;
-au.onAuthStateChanged(u => {
-  $('#login').hidden = !!u; $('#panel').hidden = !u;
-  if (u){ $('#who').textContent = u.email; if(!started){ started = true; start(); } }
-});
-$('#lf').addEventListener('submit', e => {
-  e.preventDefault(); $('#err').textContent = '';
-  au.signInWithEmailAndPassword($('#em').value.trim(), $('#pw').value).catch(() => { $('#err').textContent = 'ইমেইল বা পাসওয়ার্ড ভুল'; });
-});
-$('#out').addEventListener('click', () => au.signOut());
+                // Layers & Selection State
+                this.layers = [];
+                this.selectedId = null;
+                this.activeTool = 'select'; // 'select' | 'brush'
 
-/* ---------- Tabs ---------- */
-document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('.tab,.pane').forEach(x => x.classList.remove('on'));
-  b.classList.add('on'); $('#t-'+b.dataset.t).classList.add('on');
-}));
+                // Brush Settings
+                this.brushSettings = {
+                    color: '#6366f1',
+                    size: 12,
+                    opacity: 1
+                };
+                this.isDrawingBrush = false;
+                this.currentStroke = null;
 
-/* ---------- Videos ---------- */
-let VIDS = [], editing = null;
-const cleanVid = v => { v = String(v||'').trim(); const m = /<(?:iframe|video|source)[^>]*?\ssrc\s*=\s*["']([^"']+)["']/i.exec(v); return m ? m[1].trim() : v; };
-const vimeoId = v => { v = cleanVid(v); const m = /^(\d{6,})$/.exec(v) || /vimeo\.com\/(?:video\/|channels\/[^/]+\/|groups\/[^/]+\/videos\/)?(\d+)/i.exec(v); return m ? m[1] : ''; };
-const autoThumb = v => { const i = vimeoId(v); return i ? `https://vumbnail.com/${i}_large.jpg` : ''; };
-function updPrev(){
-  const h = $('#vh').value.trim(), p = $('#prev');
-  const src = h || autoThumb($('#vc').value);
-  if (src){ p.src = src; p.style.display = 'block'; } else p.style.display = 'none';
-}
-$('#vc').addEventListener('input', updPrev); $('#vh').addEventListener('input', updPrev);
+                // Interaction State
+                this.isDragging = false;
+                this.dragMode = null; // 'move' | 'resize' | 'rotate' | 'pan'
+                this.activeHandle = null;
+                this.dragStart = { x: 0, y: 0 };
+                this.initialLayerState = null;
+                this.isSpacePressed = false;
 
-/* প্রতি ভিডিওর বিজ্ঞাপন সংখ্যা: খালি = সাধারণ সেটিং, ০ = ফ্রি, ১–১০ = নির্দিষ্ট সংখ্যা */
-const adTag = v => v.ads == null ? '<span class="tag">সাধারণ</span>' : Number(v.ads) === 0 ? '<span class="tag free">ফ্রি</span>' : `<span class="tag">${esc(v.ads)}টি এড</span>`;
+                // Undo / Redo Stacks
+                this.history = [];
+                this.redoStack = [];
+                this.maxHistory = 35;
 
-function resetForm(){
-  editing = null; $('#vf').reset(); $('#prev').style.display = 'none';
-  $('#fTitle').textContent = 'নতুন ভিডিও আপলোড'; $('#vs').textContent = '⬆ আপলোড করুন'; $('#vx').hidden = true;
-}
-$('#vx').addEventListener('click', resetForm);
+                // Export State
+                this.exportFormat = 'png';
 
-$('#vf').addEventListener('submit', async e => {
-  e.preventDefault();
-  const d = { title:$('#vt').value.trim(), vid:cleanVid($('#vc').value), thumb:$('#vh').value.trim(), nosb:$('#vn').checked, ratio:$('#vr').value };
-  if (!d.title || !d.vid) return;
-  const a = $('#vad').value.trim();
-  if (a === '') d.ads = null;
-  else { const n = parseInt(a); if (isNaN(n) || n < 0 || n > 10) return toast('⚠️ বিজ্ঞাপন সংখ্যা ০ থেকে ১০ এর মধ্যে দিন'); d.ads = n; }
-  if (!d.thumb) d.thumb = autoThumb(d.vid);
-  if (!d.thumb) return toast('⚠️ এই ভিডিওর জন্য থাম্বনেইল লিংক দিন');
-  $('#vs').disabled = true;
-  try {
-    if (editing){ await db.ref('videos/'+editing).update(d); toast('✅ আপডেট হয়েছে'); }
-    else { d.views = 0; d.ts = Date.now(); await db.ref('videos').push(d); toast('✅ আপলোড হয়েছে'); }
-    resetForm();
-  } catch(err){ toast('❌ ব্যর্থ: ' + (err.code === 'PERMISSION_DENIED' ? 'পারমিশন নেই (Rules চেক করুন)' : err.message)); }
-  $('#vs').disabled = false;
-});
+                // Initialize
+                this.initArtboard(1080, 1080);
+                this.bindEvents();
+                this.loadStarterTemplate();
+                this.saveHistory();
+                this.fitZoomToScreen();
+                this.render();
+                this.updateUI();
+            }
 
-function renderVideos(){
-  $('#sV').textContent = VIDS.length;
-  $('#sW').textContent = fmt(VIDS.reduce((a,v)=>a+(v.views||0),0));
-  $('#vl').innerHTML = VIDS.length ? VIDS.map(v => `
-    <div class="vrow"><img src="${esc(v.thumb)}" alt="">
-      <div class="t"><h4>${esc(v.title)}</h4><small>👁 ${fmt(v.views)}</small>${adTag(v)}</div>
-      <button class="ib" data-edit="${esc(v.id)}" aria-label="এডিট">✏️</button>
-      <button class="ib del" data-del="${esc(v.id)}" aria-label="ডিলিট">🗑️</button></div>`).join('')
-    : '<div class="empty">📭 এখনো কোনো ভিডিও নেই। উপরের ফর্ম থেকে প্রথম ভিডিও আপলোড করুন।</div>';
-}
-$('#vl').addEventListener('click', async e => {
-  const ed = e.target.closest('[data-edit]'), dl = e.target.closest('[data-del]');
-  if (ed){
-    const v = VIDS.find(x => x.id === ed.dataset.edit); if (!v) return;
-    editing = v.id; $('#vt').value = v.title; $('#vc').value = v.vid; $('#vh').value = v.thumb || ''; $('#vn').checked = !!v.nosb; $('#vr').value = v.ratio || '';
-    $('#vad').value = v.ads == null ? '' : v.ads;
-    $('#fTitle').textContent = 'ভিডিও এডিট করুন'; $('#vs').textContent = '💾 আপডেট করুন'; $('#vx').hidden = false;
-    updPrev(); scrollTo({top:0, behavior:'smooth'});
-  }
-  if (dl){
-    const v = VIDS.find(x => x.id === dl.dataset.del); if (!v) return;
-    if (!confirm(`"${v.title}" ভিডিওটি ডিলিট করবেন?`)) return;
-    try { await db.ref('videos/'+v.id).remove(); toast('🗑️ ডিলিট হয়েছে'); if (editing === v.id) resetForm(); }
-    catch(err){ toast('❌ ডিলিট হয়নি'); }
-  }
-});
+            /* -------------------- ARTBOARD & ZOOM -------------------- */
+            initArtboard(w, h) {
+                this.width = w;
+                this.height = h;
+                this.canvas.width = w;
+                this.canvas.height = h;
+                this.overlay.width = w;
+                this.overlay.height = h;
+                this.stage.style.width = `${w}px`;
+                this.stage.style.height = `${h}px`;
+                document.getElementById('canvasDimBadge').textContent = `${w} × ${h} px`;
+                this.updateStageTransform();
+            }
 
-/* ---------- Settings ---------- */
-const fields = { bannerCode:'aBanner', rewardCode:'aReward', extraCode:'aExtra' };
-function normBot(b){ b = (b||'').trim(); if (b[0]==='@') b = 'https://t.me/'+b.slice(1); return b.replace(/[?#].*$/,'').replace(/\/$/,''); }
-function updEx(){ const b = normBot($('#bLink').value); $('#bEx').textContent = b ? `${b}?startapp=ভিডিও_আইডি` : '—'; }
-$('#bLink').addEventListener('input', updEx);
+            updateStageTransform() {
+                this.stage.style.transform = `translate(${this.panX}px, ${this.panY}px) scale(${this.zoom})`;
+                document.getElementById('zoomLabel').textContent = `${Math.round(this.zoom * 100)}%`;
+            }
 
-document.querySelectorAll('[data-save]').forEach(btn => btn.addEventListener('click', async () => {
-  try { await db.ref('settings/'+btn.dataset.save).set($('#'+btn.dataset.from).value.trim()); toast('✅ সেভ হয়েছে'); }
-  catch(e){ toast('❌ সেভ হয়নি (Rules চেক করুন)'); }
-}));
-$('#bSave').addEventListener('click', async () => {
-  const b = normBot($('#bLink').value);
-  if (b && !/^https:\/\/t\.me\/[A-Za-z0-9_]{4,}/.test(b)) return toast('⚠️ সঠিক বট লিংক দিন');
-  try { await db.ref('settings/botLink').set(b); $('#bLink').value = b; updEx(); toast('✅ বট লিংক সেভ হয়েছে'); }
-  catch(e){ toast('❌ সেভ হয়নি (Rules চেক করুন)'); }
-});
+            fitZoomToScreen() {
+                const pad = 100;
+                const availW = this.workspace.clientWidth - pad;
+                const availH = this.workspace.clientHeight - pad;
+                const scaleX = availW / this.width;
+                const scaleY = availH / this.height;
+                this.zoom = Math.max(0.1, Math.min(1.5, Math.min(scaleX, scaleY)));
+                this.panX = 0;
+                this.panY = 0;
+                this.updateStageTransform();
+            }
 
-/* ---------- বিজ্ঞাপন সুইচ ---------- */
-$('#adOn').addEventListener('change', e => {
-  db.ref('settings/adsOn').set(e.target.checked)
-    .then(() => toast(e.target.checked ? '📢 রিওয়ার্ডেড বিজ্ঞাপন চালু' : '🚫 রিওয়ার্ডেড বিজ্ঞাপন বন্ধ'))
-    .catch(() => toast('❌ সেভ হয়নি (Rules চেক করুন)'));
-});
-$('#lkOn').addEventListener('change', e => {
-  const on = e.target.checked;
-  if (on && !/^https?:\/\//i.test($('#lkUrl').value.trim())){ e.target.checked = false; return toast('⚠️ আগে লিংক এডের URL দিয়ে সেভ করুন'); }
-  db.ref('settings/linkOn').set(on).then(() => toast(on ? '🔗 লিংক এড চালু' : '🚫 লিংক এড বন্ধ')).catch(() => toast('❌ সেভ হয়নি (Rules চেক করুন)'));
-});
-$('#lkSave').addEventListener('click', async () => {
-  const u = $('#lkUrl').value.trim();
-  if (u && !/^https?:\/\//i.test(u)) return toast('⚠️ সঠিক URL দিন (https://...)');
-  try { await db.ref('settings/linkUrl').set(u); toast('✅ লিংক সেভ হয়েছে'); } catch(e){ toast('❌ সেভ হয়নি (Rules চেক করুন)'); }
-});
-$('#adSave').addEventListener('click', async () => {
-  const n = parseInt($('#adN').value);
-  if (!(n >= 1 && n <= 10)) return toast('⚠️ ১ থেকে ১০ এর মধ্যে সংখ্যা দিন');
-  try { await db.ref('settings/adCount').set(n); toast('✅ সেভ হয়েছে'); } catch(e){ toast('❌ সেভ হয়নি (Rules চেক করুন)'); }
-});
+            /* -------------------- LAYER FACTORY -------------------- */
+            generateId() {
+                return 'layer_' + Math.random().toString(36).substr(2, 9);
+            }
 
-/* ---------- Start listeners ---------- */
-function start(){
-  db.ref('videos').on('value', s => {
-    const o = s.val() || {};
-    VIDS = Object.keys(o).map(k => Object.assign({id:k}, o[k])).sort((a,b)=>(b.ts||0)-(a.ts||0));
-    renderVideos();
-  });
-  db.ref('settings').once('value').then(s => {
-    const c = s.val() || {};
-    Object.keys(fields).forEach(k => { $('#'+fields[k]).value = c[k] || ''; });
-    $('#bLink').value = c.botLink || ''; updEx();
-    $('#lkOn').checked = c.linkOn === true; $('#lkUrl').value = c.linkUrl || ''; $('#adOn').checked = c.adsOn !== false; $('#adN').value = c.adCount || 1;
-  });
-  db.ref('users').on('value', s => {
-    const o = s.val() || {}, list = Object.keys(o).map(k => Object.assign({id:k}, o[k])).sort((a,b)=>(b.lastSeen||0)-(a.lastSeen||0));
-    $('#sU').textContent = fmt(list.length);
-    $('#uHint').textContent = `মোট ${list.length} জন`;
-    $('#ul').innerHTML = list.map(u => `
-      <div class="urow"><div class="av">${u.photo ? `<img src="${esc(u.photo)}" alt="" loading="lazy">` : esc((u.name||'?')[0])}</div>
-      <div style="flex:1;min-width:0"><b style="font-size:14px">${esc(u.name||'নামহীন')}</b><small>${u.username ? '@'+esc(u.username)+' · ' : ''}${esc(u.id)}</small></div>
-      <small>${u.lastSeen ? new Date(u.lastSeen).toLocaleDateString('bn-BD') : ''}</small></div>`).join('') || '<div class="empty">এখনো কোনো ইউজার নেই</div>';
-  }, () => { $('#uHint').textContent = 'ইউজার লিস্ট পড়ার পারমিশন নেই (Rules চেক করুন)'; });
-}
-</script>
+            addLayer(layerObj, selectIt = true) {
+                const defaults = {
+                    id: this.generateId(),
+                    name: 'লেয়ার',
+                    type: 'rect',
+                    x: this.width / 2,
+                    y: this.height / 2,
+                    width: 240,
+                    height: 240,
+                    rotation: 0, // degrees
+                    opacity: 1,
+                    visible: true,
+                    locked: false,
+                    fillType: 'solid', // 'solid' | 'gradient'
+                    fill: '#6366f1',
+                    fill2: '#ec4899',
+                    gradientAngle: 45,
+                    stroke: '#000000',
+                    strokeWidth: 0,
+                    borderRadius: 0,
+                    shadowBlur: 0,
+                    shadowColor: 'rgba(0,0,0,0.4)',
+                    shadowOffsetX: 0,
+                    shadowOffsetY: 8
+                };
+
+                const layer = { ...defaults, ...layerObj };
+                this.layers.push(layer);
+                if (selectIt) {
+                    this.selectedId = layer.id;
+                }
+                this.saveHistory();
+                this.render();
+                this.updateUI();
+                return layer;
+            }
+
+            addTextLayer(preset = 'heading') {
+                const presets = {
+                    heading: {
+                        name: 'শিরোনাম (Heading)',
+                        text: 'আপনার আকর্ষণীয় শিরোনাম',
+                        fontSize: 72,
+                        fontWeight: '700',
+                        fontFamily: '"Hind Siliguri", sans-serif',
+                        fill: '#111827',
+                        width: 720,
+                        height: 110
+                    },
+                    subheading: {
+                        name: 'উপ-শিরোনাম (Subheading)',
+                        text: 'আধুনিক ও সৃজনশীল গ্রাফিক্স ডিজাইন স্টুডিও',
+                        fontSize: 40,
+                        fontWeight: '500',
+                        fontFamily: '"Noto Sans Bengali", sans-serif',
+                        fill: '#4b5563',
+                        width: 680,
+                        height: 70
+                    },
+                    body: {
+                        name: 'সাধারণ লেখা (Body Text)',
+                        text: 'এখানে আপনার বিস্তারিত তথ্য বা বিবরণ লিখুন। ডান পাশের প্যানেল থেকে ফন্ট, রঙ ও সাইজ পরিবর্তন করুন।',
+                        fontSize: 28,
+                        fontWeight: '400',
+                        fontFamily: '"Hind Siliguri", sans-serif',
+                        fill: '#374151',
+                        width: 640,
+                        height: 120
+                    }
+                };
+                const cfg = presets[preset] || presets.heading;
+                this.addLayer({
+                    type: 'text',
+                    align: 'center',
+                    letterSpacing: 0,
+                    lineHeight: 1.25,
+                    ...cfg
+                });
+                this.setTool('select');
+            }
+
+            addShapeLayer(shapeType) {
+                const names = {
+                    rect: 'আয়তক্ষেত্র (Rectangle)',
+                    circle: 'বৃত্ত (Circle)',
+                    triangle: 'ত্রিভুজ (Triangle)',
+                    star: 'তারকা (Star)',
+                    polygon: 'ষড়ভুজ (Hexagon)',
+                    line: 'রেখা (Line)'
+                };
+                this.addLayer({
+                    type: shapeType,
+                    name: names[shapeType] || 'শেপ',
+                    width: shapeType === 'line' ? 400 : 260,
+                    height: shapeType === 'line' ? 12 : 260,
+                    fill: '#6366f1',
+                    fill2: '#8b5cf6',
+                    borderRadius: shapeType === 'rect' ? 16 : 0
+                });
+                this.setTool('select');
+            }
+
+            addStickerLayer(emoji, label) {
+                this.addLayer({
+                    type: 'text',
+                    name: `স্টিকার: ${label}`,
+                    text: emoji,
+                    fontSize: 150,
+                    fontWeight: '400',
+                    fontFamily: 'sans-serif',
+                    fill: '#000000',
+                    width: 180,
+                    height: 180,
+                    align: 'center',
+                    letterSpacing: 0,
+                    lineHeight: 1.1
+                });
+                this.setTool('select');
+            }
+
+            handleImageUpload(file) {
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        // Scale image neatly to fit within 60% of artboard
+                        let w = img.width;
+                        let h = img.height;
+                        const maxDim = Math.min(this.width, this.height) * 0.65;
+                        if (w > maxDim || h > maxDim) {
+                            const ratio = Math.min(maxDim / w, maxDim / h);
+                            w = Math.round(w * ratio);
+                            h = Math.round(h * ratio);
+                        }
+                        this.addLayer({
+                            type: 'image',
+                            name: file.name.slice(0, 18) || 'ছবি (Image)',
+                            imgElement: img,
+                            imgSrc: e.target.result,
+                            width: w,
+                            height: h,
+                            filters: {
+                                brightness: 100,
+                                contrast: 100,
+                                saturate: 100,
+                                blur: 0,
+                                grayscale: 0,
+                                sepia: 0
+                            }
+                        });
+                        this.setTool('select');
+                        this.showToast('ছবি সফলভাবে ক্যানভাসে যুক্ত হয়েছে!', 'success');
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+
+            /* -------------------- STARTER & BUILT-IN TEMPLATES -------------------- */
+            loadStarterTemplate() {
+                this.bgConfig = { type: 'gradient', color1: '#0f172a', color2: '#1e1b4b', angle: 135 };
+                
+                // Decorative Circle
+                this.layers.push({
+                    id: this.generateId(),
+                    name: 'ব্যাকগ্রাউন্ড গ্লো',
+                    type: 'circle',
+                    x: 860, y: 220, width: 460, height: 460,
+                    rotation: 0, opacity: 0.28, visible: true, locked: false,
+                    fillType: 'gradient', fill: '#6366f1', fill2: '#ec4899', gradientAngle: 45,
+                    stroke: '#000', strokeWidth: 0, borderRadius: 0,
+                    shadowBlur: 0, shadowColor: 'transparent', shadowOffsetX: 0, shadowOffsetY: 0
+                });
+
+                // Badge Pill
+                this.layers.push({
+                    id: this.generateId(),
+                    name: 'ট্যাগ ব্যাজ',
+                    type: 'rect',
+                    x: 540, y: 310, width: 340, height: 54,
+                    rotation: 0, opacity: 1, visible: true, locked: false,
+                    fillType: 'solid', fill: '#4f46e5', fill2: '#6366f1', gradientAngle: 0,
+                    stroke: '#818cf8', strokeWidth: 2, borderRadius: 27,
+                    shadowBlur: 15, shadowColor: 'rgba(99,102,241,0.4)', shadowOffsetX: 0, shadowOffsetY: 6
+                });
+
+                this.layers.push({
+                    id: this.generateId(),
+                    name: 'ব্যাজ টেক্সট',
+                    type: 'text',
+                    text: '✨ প্রফেশনাল ডিজাইন স্টুডিও',
+                    x: 540, y: 312, width: 320, height: 42,
+                    fontSize: 22, fontWeight: '600', fontFamily: '"Hind Siliguri", sans-serif',
+                    fill: '#ffffff', align: 'center', letterSpacing: 1, lineHeight: 1.2,
+                    rotation: 0, opacity: 1, visible: true, locked: false,
+                    stroke: '#000', strokeWidth: 0,
+                    shadowBlur: 0, shadowColor: 'transparent', shadowOffsetX: 0, shadowOffsetY: 0
+                });
+
+                // Main Bengali Headline
+                this.layers.push({
+                    id: this.generateId(),
+                    name: 'মূল শিরোনাম',
+                    type: 'text',
+                    text: 'আপনার সৃজনশীল ভাবনাকে\nবাস্তবে রূপ দিন',
+                    x: 540, y: 495, width: 880, height: 220,
+                    fontSize: 78, fontWeight: '700', fontFamily: '"Hind Siliguri", sans-serif',
+                    fill: '#ffffff', align: 'center', letterSpacing: 0, lineHeight: 1.22,
+                    rotation: 0, opacity: 1, visible: true, locked: false,
+                    stroke: '#000', strokeWidth: 0,
+                    shadowBlur: 20, shadowColor: 'rgba(0,0,0,0.5)', shadowOffsetX: 0, shadowOffsetY: 8
+                });
+
+                // Subtitle
+                this.layers.push({
+                    id: this.generateId(),
+                    name: 'বিবরণ টেক্সট',
+                    type: 'text',
+                    text: 'বাম পাশের টুলবার থেকে টেক্সট, শেপ, ব্রাশ বা ছবি যোগ করে এডিট শুরু করুন',
+                    x: 540, y: 690, width: 760, height: 90,
+                    fontSize: 28, fontWeight: '400', fontFamily: '"Noto Sans Bengali", sans-serif',
+                    fill: '#94a3b8', align: 'center', letterSpacing: 0, lineHeight: 1.35,
+                    rotation: 0, opacity: 1, visible: true, locked: false,
+                    stroke: '#000', strokeWidth: 0,
+                    shadowBlur: 0, shadowColor: 'transparent', shadowOffsetX: 0, shadowOffsetY: 0
+                });
+
+                // CTA Button Shape
+                this.layers.push({
+                    id: this.generateId(),
+                    name: 'বাটন শেপ',
+                    type: 'rect',
+                    x: 540, y: 830, width: 320, height: 74,
+                    rotation: 0, opacity: 1, visible: true, locked: false,
+                    fillType: 'gradient', fill: '#ec4899', fill2: '#f43f5e', gradientAngle: 90,
+                    stroke: '#fff', strokeWidth: 0, borderRadius: 18,
+                    shadowBlur: 25, shadowColor: 'rgba(236,72,153,0.45)', shadowOffsetX: 0, shadowOffsetY: 10
+                });
+
+                this.layers.push({
+                    id: this.generateId(),
+                    name: 'বাটন লেখা',
+                    type: 'text',
+                    text: 'ডিজাইন শুরু করুন →',
+                    x: 540, y: 833, width: 300, height: 48,
+                    fontSize: 28, fontWeight: '700', fontFamily: '"Hind Siliguri", sans-serif',
+                    fill: '#ffffff', align: 'center', letterSpacing: 0.5, lineHeight: 1.2,
+                    rotation: 0, opacity: 1, visible: true, locked: false,
+                    stroke: '#000', strokeWidth: 0,
+                    shadowBlur: 0, shadowColor: 'transparent', shadowOffsetX: 0, shadowOffsetY: 0
+                });
+            }
+
+            applyTemplate(tplKey) {
+                this.layers = [];
+                this.selectedId = null;
+
+                if (tplKey === 'sale') {
+                    this.initArtboard(1080, 1080);
+                    this.bgConfig = { type: 'gradient', color1: '#7f1d1d', color2: '#dc2626', angle: 135 };
+                    this.addLayer({ type: 'circle', name: 'সার্কেল ডেকোর', x: 540, y: 540, width: 820, height: 820, fillType: 'solid', fill: '#991b1b', opacity: 0.5 }, false);
+                    this.addLayer({ type: 'rect', name: 'গোল্ড ফ্রেম', x: 540, y: 540, width: 940, height: 940, fill: 'transparent', opacity: 1, stroke: '#fbbf24', strokeWidth: 8, borderRadius: 32 }, false);
+                    this.addLayer({ type: 'text', name: 'অফার ট্যাগ', text: 'ধামাকা মেগা সেল!', x: 540, y: 240, width: 700, height: 80, fontSize: 52, fontWeight: '700', fill: '#fde047' }, false);
+                    this.addLayer({ type: 'text', name: 'ডিসকাউন্ট', text: '৫০% ছাড়', x: 540, y: 470, width: 850, height: 220, fontSize: 165, fontWeight: '800', fill: '#ffffff', shadowBlur: 25, shadowColor: 'rgba(0,0,0,0.4)' }, false);
+                    this.addLayer({ type: 'rect', name: 'কুপন বক্স', x: 540, y: 710, width: 520, height: 86, fill: '#fbbf24', borderRadius: 16 }, false);
+                    this.addLayer({ type: 'text', name: 'কুপন কোড', text: 'কোড: PRO50', x: 540, y: 714, width: 480, height: 60, fontSize: 42, fontWeight: '700', fill: '#7f1d1d' }, false);
+                    this.addLayer({ type: 'text', name: 'ফুটার', text: 'সীমিত সময়ের জন্য প্রযোজ্য • আজই অর্ডার করুন', x: 540, y: 860, width: 780, height: 60, fontSize: 30, fontWeight: '500', fill: '#fecaca' }, false);
+                } else if (tplKey === 'youtube') {
+                    this.initArtboard(1280, 720);
+                    this.bgConfig = { type: 'gradient', color1: '#090d16', color2: '#1e293b', angle: 120 };
+                    this.addLayer({ type: 'rect', name: 'অ্যাকসেন্ট বার', x: 110, y: 360, width: 24, height: 520, fill: '#ef4444', borderRadius: 12 }, false);
+                    this.addLayer({ type: 'rect', name: 'ব্যাজ', x: 320, y: 160, width: 360, height: 58, fill: '#ef4444', borderRadius: 12 }, false);
+                    this.addLayer({ type: 'text', name: 'ব্যাজ লেখা', text: 'নতুন টিউটোরিয়াল ২০২৬', x: 320, y: 163, width: 340, height: 45, fontSize: 28, fontWeight: '700', fill: '#ffffff' }, false);
+                    this.addLayer({ type: 'text', name: 'টাইটেল', text: 'গ্রাফিক্স ডিজাইন শিখুন\nএকদম শুরু থেকে!', x: 580, y: 370, width: 880, height: 240, fontSize: 84, fontWeight: '800', fill: '#ffffff', align: 'left' }, false);
+                    this.addLayer({ type: 'text', name: 'সাবটাইটেল', text: 'সহজ বাংলায় সম্পূর্ণ প্রফেশনাল গাইডলাইন', x: 580, y: 560, width: 880, height: 70, fontSize: 36, fontWeight: '500', fill: '#38bdf8', align: 'left' }, false);
+                    this.addLayer({ type: 'star', name: 'স্টার ব্যাজ', x: 1110, y: 360, width: 230, height: 230, fillType: 'gradient', fill: '#f59e0b', fill2: '#ef4444' }, false);
+                } else if (tplKey === 'quote') {
+                    this.initArtboard(1080, 1080);
+                    this.bgConfig = { type: 'solid', color1: '#faf5ff', color2: '#f3e8ff', angle: 135 };
+                    this.addLayer({ type: 'rect', name: 'কার্ড বক্স', x: 540, y: 540, width: 880, height: 880, fill: '#ffffff', borderRadius: 40, shadowBlur: 40, shadowColor: 'rgba(88,28,135,0.12)' }, false);
+                    this.addLayer({ type: 'text', name: 'কোটেশন চিহ্ন', text: '“', x: 540, y: 260, width: 200, height: 180, fontSize: 180, fontWeight: '700', fill: '#9333ea', fontFamily: '"Playfair Display", serif' }, false);
+                    this.addLayer({ type: 'text', name: 'বাণী', text: 'সৃজনশীলতা হলো বুদ্ধিমত্তার\nআনন্দময় প্রকাশ।', x: 540, y: 510, width: 740, height: 220, fontSize: 58, fontWeight: '700', fill: '#1e1b4b', fontFamily: '"Noto Serif Bengali", serif' }, false);
+                    this.addLayer({ type: 'line', name: 'ডিভাইডার', x: 540, y: 690, width: 180, height: 6, fill: '#9333ea' }, false);
+                    this.addLayer({ type: 'text', name: 'লেখক', text: '— আলবার্ট আইনস্টাইন', x: 540, y: 760, width: 500, height: 60, fontSize: 32, fontWeight: '600', fill: '#6b21a8' }, false);
+                } else if (tplKey === 'business') {
+                    this.initArtboard(1050, 600);
+                    this.bgConfig = { type: 'gradient', color1: '#0f172a', color2: '#1e293b', angle: 90 };
+                    this.addLayer({ type: 'polygon', name: 'জ্যামিতিক শেপ', x: 920, y: 300, width: 420, height: 420, fillType: 'gradient', fill: '#0ea5e9', fill2: '#6366f1', opacity: 0.9 }, false);
+                    this.addLayer({ type: 'text', name: 'নাম', text: 'তানভীর আহমেদ', x: 360, y: 210, width: 560, height: 80, fontSize: 54, fontWeight: '700', fill: '#ffffff', align: 'left' }, false);
+                    this.addLayer({ type: 'text', name: 'পদবী', text: 'সিনিয়র গ্রাফিক্স ও UI/UX ডিজাইনার', x: 360, y: 280, width: 560, height: 50, fontSize: 26, fontWeight: '500', fill: '#38bdf8', align: 'left' }, false);
+                    this.addLayer({ type: 'text', name: 'যোগাযোগ', text: '📞 +৮৮০ ১৭০০-০০০০০০\n✉️ hello@prodesign.studio\n🌐 www.prodesign.studio', x: 360, y: 420, width: 560, height: 140, fontSize: 22, fontWeight: '400', fill: '#cbd5e1', align: 'left', lineHeight: 1.5 }, false);
+                }
+
+                this.fitZoomToScreen();
+                this.saveHistory();
+                this.render();
+                this.updateUI();
+                this.showToast('টেমপ্লেট লোড করা হয়েছে!', 'success');
+            }
+
+            /* -------------------- RENDERING ENGINE -------------------- */
+            render(targetCtx = this.ctx, isExport = false) {
+                const ctx = targetCtx;
+                ctx.clearRect(0, 0, this.width, this.height);
+
+                // 1. Render Canvas Background
+                this.renderBackground(ctx);
+
+                // 2. Render Each Visible Layer
+                for (const layer of this.layers) {
+                    if (!layer.visible) continue;
+                    ctx.save();
+                    this.renderLayer(ctx, layer);
+                    ctx.restore();
+                }
+
+                // 3. Render Optional Grid & Selection Overlay (Only in Editor, never in Export)
+                if (!isExport) {
+                    this.renderOverlay();
+                }
+            }
+
+            renderBackground(ctx) {
+                if (this.bgConfig.type === 'transparent') return;
+
+                if (this.bgConfig.type === 'solid') {
+                    ctx.fillStyle = this.bgConfig.color1;
+                    ctx.fillRect(0, 0, this.width, this.height);
+                } else if (this.bgConfig.type === 'gradient') {
+                    const rad = (this.bgConfig.angle * Math.PI) / 180;
+                    const cx = this.width / 2;
+                    const cy = this.height / 2;
+                    const len = Math.hypot(this.width, this.height) / 2;
+                    const grad = ctx.createLinearGradient(
+                        cx - Math.cos(rad) * len,
+                        cy - Math.sin(rad) * len,
+                        cx + Math.cos(rad) * len,
+                        cy + Math.sin(rad) * len
+                    );
+                    grad.addColorStop(0, this.bgConfig.color1);
+                    grad.addColorStop(1, this.bgConfig.color2);
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, this.width, this.height);
+                }
+            }
+
+            getLayerFillStyle(ctx, layer) {
+                if (layer.fill === 'transparent') return 'transparent';
+                if (layer.fillType === 'gradient' && layer.fill2) {
+                    const rad = ((layer.gradientAngle || 45) * Math.PI) / 180;
+                    const hw = layer.width / 2;
+                    const hh = layer.height / 2;
+                    const grad = ctx.createLinearGradient(
+                        -Math.cos(rad) * hw,
+                        -Math.sin(rad) * hh,
+                        Math.cos(rad) * hw,
+                        Math.sin(rad) * hh
+                    );
+                    grad.addColorStop(0, layer.fill);
+                    grad.addColorStop(1, layer.fill2);
+                    return grad;
+                }
+                return layer.fill;
+            }
+
+            renderLayer(ctx, layer) {
+                ctx.globalAlpha = layer.opacity ?? 1;
+                ctx.translate(layer.x, layer.y);
+                ctx.rotate(((layer.rotation || 0) * Math.PI) / 180);
+
+                // Drop Shadow
+                if (layer.shadowBlur > 0) {
+                    ctx.shadowBlur = layer.shadowBlur;
+                    ctx.shadowColor = layer.shadowColor || 'rgba(0,0,0,0.4)';
+                    ctx.shadowOffsetX = layer.shadowOffsetX || 0;
+                    ctx.shadowOffsetY = layer.shadowOffsetY || 0;
+                }
+
+                const hw = layer.width / 2;
+                const hh = layer.height / 2;
+
+                if (layer.type === 'rect') {
+                    ctx.beginPath();
+                    const r = Math.min(layer.borderRadius || 0, hw, hh);
+                    ctx.roundRect(-hw, -hh, layer.width, layer.height, r);
+                    if (layer.fill !== 'transparent') {
+                        ctx.fillStyle = this.getLayerFillStyle(ctx, layer);
+                        ctx.fill();
+                    }
+                    if (layer.strokeWidth > 0) {
+                        ctx.shadowBlur = 0;
+                        ctx.lineWidth = layer.strokeWidth;
+                        ctx.strokeStyle = layer.stroke;
+                        ctx.stroke();
+                    }
+                } else if (layer.type === 'circle') {
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, Math.abs(hw), Math.abs(hh), 0, 0, Math.PI * 2);
+                    if (layer.fill !== 'transparent') {
+                        ctx.fillStyle = this.getLayerFillStyle(ctx, layer);
+                        ctx.fill();
+                    }
+                    if (layer.strokeWidth > 0) {
+                        ctx.shadowBlur = 0;
+                        ctx.lineWidth = layer.strokeWidth;
+                        ctx.strokeStyle = layer.stroke;
+                        ctx.stroke();
+                    }
+                } else if (layer.type === 'triangle') {
+                    ctx.beginPath();
+                    ctx.moveTo(0, -hh);
+                    ctx.lineTo(hw, hh);
+                    ctx.lineTo(-hw, hh);
+                    ctx.closePath();
+                    ctx.fillStyle = this.getLayerFillStyle(ctx, layer);
+                    ctx.fill();
+                    if (layer.strokeWidth > 0) {
+                        ctx.shadowBlur = 0;
+                        ctx.lineWidth = layer.strokeWidth;
+                        ctx.strokeStyle = layer.stroke;
+                        ctx.stroke();
+                    }
+                } else if (layer.type === 'star') {
+                    this.drawPolygonStar(ctx, 5, Math.min(hw, hh), Math.min(hw, hh) * 0.45);
+                    ctx.fillStyle = this.getLayerFillStyle(ctx, layer);
+                    ctx.fill();
+                    if (layer.strokeWidth > 0) {
+                        ctx.shadowBlur = 0;
+                        ctx.lineWidth = layer.strokeWidth;
+                        ctx.strokeStyle = layer.stroke;
+                        ctx.stroke();
+                    }
+                } else if (layer.type === 'polygon') {
+                    this.drawRegularPolygon(ctx, 6, Math.min(hw, hh));
+                    ctx.fillStyle = this.getLayerFillStyle(ctx, layer);
+                    ctx.fill();
+                    if (layer.strokeWidth > 0) {
+                        ctx.shadowBlur = 0;
+                        ctx.lineWidth = layer.strokeWidth;
+                        ctx.strokeStyle = layer.stroke;
+                        ctx.stroke();
+                    }
+                } else if (layer.type === 'line') {
+                    ctx.beginPath();
+                    ctx.roundRect(-hw, -hh, layer.width, layer.height, layer.height / 2);
+                    ctx.fillStyle = this.getLayerFillStyle(ctx, layer);
+                    ctx.fill();
+                } else if (layer.type === 'text') {
+                    this.renderTextLayer(ctx, layer);
+                } else if (layer.type === 'image') {
+                    this.renderImageLayer(ctx, layer);
+                } else if (layer.type === 'path') {
+                    this.renderBrushPath(ctx, layer);
+                }
+            }
+
+            drawPolygonStar(ctx, spikes, outerR, innerR) {
+                let rot = (Math.PI / 2) * 3;
+                let step = Math.PI / spikes;
+                ctx.beginPath();
+                ctx.moveTo(0, -outerR);
+                for (let i = 0; i < spikes; i++) {
+                    ctx.lineTo(Math.cos(rot) * outerR, Math.sin(rot) * outerR);
+                    rot += step;
+                    ctx.lineTo(Math.cos(rot) * innerR, Math.sin(rot) * innerR);
+                    rot += step;
+                }
+                ctx.closePath();
+            }
+
+            drawRegularPolygon(ctx, sides, radius) {
+                ctx.beginPath();
+                for (let i = 0; i < sides; i++) {
+                    const angle = (i * 2 * Math.PI) / sides - Math.PI / 2;
+                    const px = Math.cos(angle) * radius;
+                    const py = Math.sin(angle) * radius;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+            }
+
+            renderTextLayer(ctx, layer) {
+                const fontSize = layer.fontSize || 48;
+                const fontWeight = layer.fontWeight || '600';
+                const fontFamily = layer.fontFamily || '"Hind Siliguri", sans-serif';
+                ctx.font = `${fontWeight} ${fontSize}px ${fontFamily}`;
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = layer.fill || '#ffffff';
+
+                const align = layer.align || 'center';
+                ctx.textAlign = align;
+
+                const lines = (layer.text || '').split('\n');
+                const lineHeight = fontSize * (layer.lineHeight || 1.25);
+                const totalH = lines.length * lineHeight;
+                let startY = -totalH / 2 + lineHeight / 2;
+
+                let drawX = 0;
+                if (align === 'left') drawX = -layer.width / 2 + 10;
+                if (align === 'right') drawX = layer.width / 2 - 10;
+
+                if ('letterSpacing' in ctx) {
+                    ctx.letterSpacing = `${layer.letterSpacing || 0}px`;
+                }
+
+                lines.forEach((line, idx) => {
+                    const ly = startY + idx * lineHeight;
+                    if (layer.strokeWidth > 0) {
+                        ctx.lineWidth = layer.strokeWidth;
+                        ctx.strokeStyle = layer.stroke || '#000000';
+                        ctx.strokeText(line, drawX, ly);
+                    }
+                    ctx.fillText(line, drawX, ly);
+                });
+            }
+
+            renderImageLayer(ctx, layer) {
+                if (!layer.imgElement && layer.imgSrc) {
+                    const img = new Image();
+                    img.src = layer.imgSrc;
+                    img.onload = () => {
+                        layer.imgElement = img;
+                        this.render();
+                    };
+                    return;
+                }
+                if (!layer.imgElement) return;
+
+                const hw = layer.width / 2;
+                const hh = layer.height / 2;
+                const f = layer.filters || { brightness: 100, contrast: 100, saturate: 100, blur: 0, grayscale: 0, sepia: 0 };
+
+                ctx.filter = `brightness(${f.brightness}%) contrast(${f.contrast}%) saturate(${f.saturate}%) blur(${f.blur}px) grayscale(${f.grayscale}%) sepia(${f.sepia}%)`;
+
+                if (layer.borderRadius > 0) {
+                    ctx.beginPath();
+                    ctx.roundRect(-hw, -hh, layer.width, layer.height, Math.min(layer.borderRadius, hw, hh));
+                    ctx.clip();
+                }
+
+                ctx.drawImage(layer.imgElement, -hw, -hh, layer.width, layer.height);
+                ctx.filter = 'none';
+
+                if (layer.strokeWidth > 0) {
+                    ctx.beginPath();
+                    ctx.roundRect(-hw, -hh, layer.width, layer.height, Math.min(layer.borderRadius || 0, hw, hh));
+                    ctx.lineWidth = layer.strokeWidth;
+                    ctx.strokeStyle = layer.stroke;
+                    ctx.stroke();
+                }
+            }
+
+            renderBrushPath(ctx, layer) {
+                if (!layer.points || layer.points.length < 2) return;
+                ctx.beginPath();
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.strokeStyle = layer.stroke || '#6366f1';
+                ctx.lineWidth = layer.strokeWidth || 10;
+
+                // Points are stored relative to layer center (x, y)
+                const scaleX = layer.width / (layer.origWidth || layer.width || 1);
+                const scaleY = layer.height / (layer.origHeight || layer.height || 1);
+
+                ctx.moveTo(layer.points[0].x * scaleX, layer.points[0].y * scaleY);
+                for (let i = 1; i < layer.points.length; i++) {
+                    ctx.lineTo(layer.points[i].x * scaleX, layer.points[i].y * scaleY);
+                }
+                ctx.stroke();
+            }
+
+            /* -------------------- SELECTION OVERLAY & HANDLES -------------------- */
+            renderOverlay() {
+                const oCtx = this.oCtx;
+                oCtx.clearRect(0, 0, this.width, this.height);
+
+                // Optional Grid Overlay
+                if (this.showGrid) {
+                    oCtx.save();
+                    oCtx.strokeStyle = 'rgba(99, 102, 241, 0.25)';
+                    oCtx.lineWidth = 1 / this.zoom;
+                    const step = 60;
+                    for (let x = step; x < this.width; x += step) {
+                        oCtx.beginPath();
+                        oCtx.moveTo(x, 0);
+                        oCtx.lineTo(x, this.height);
+                        oCtx.stroke();
+                    }
+                    for (let y = step; y < this.height; y += step) {
+                        oCtx.beginPath();
+                        oCtx.moveTo(0, y);
+                        oCtx.lineTo(this.width, y);
+                        oCtx.stroke();
+                    }
+                    // Center Crosshair Guides
+                    oCtx.strokeStyle = 'rgba(236, 72, 153, 0.45)';
+                    oCtx.beginPath();
+                    oCtx.moveTo(this.width / 2, 0);
+                    oCtx.lineTo(this.width / 2, this.height);
+                    oCtx.moveTo(0, this.height / 2);
+                    oCtx.lineTo(this.width, this.height / 2);
+                    oCtx.stroke();
+                    oCtx.restore();
+                }
+
+                // Active Brush Stroke Preview
+                if (this.isDrawingBrush && this.currentStroke && this.currentStroke.points.length > 1) {
+                    oCtx.save();
+                    oCtx.beginPath();
+                    oCtx.lineCap = 'round';
+                    oCtx.lineJoin = 'round';
+                    oCtx.globalAlpha = this.brushSettings.opacity;
+                    oCtx.strokeStyle = this.brushSettings.color;
+                    oCtx.lineWidth = this.brushSettings.size;
+                    const pts = this.currentStroke.points;
+                    oCtx.moveTo(pts[0].x, pts[0].y);
+                    for (let i = 1; i < pts.length; i++) {
+                        oCtx.lineTo(pts[i].x, pts[i].y);
+                    }
+                    oCtx.stroke();
+                    oCtx.restore();
+                }
+
+                // Selected Layer Bounding Box & Transform Handles
+                const sel = this.getSelectedLayer();
+                if (!sel || !sel.visible) return;
+
+                oCtx.save();
+                oCtx.translate(sel.x, sel.y);
+                oCtx.rotate(((sel.rotation || 0) * Math.PI) / 180);
+
+                const hw = sel.width / 2;
+                const hh = sel.height / 2;
+                const invZoom = 1 / this.zoom;
+
+                // Selection Outline
+                oCtx.strokeStyle = sel.locked ? '#f59e0b' : '#6366f1';
+                oCtx.lineWidth = 2 * invZoom;
+                oCtx.strokeRect(-hw, -hh, sel.width, sel.height);
+
+                if (!sel.locked) {
+                    const handleSize = 10 * invZoom;
+                    const rotDist = 34 * invZoom;
+
+                    // Line to Rotation Handle
+                    oCtx.beginPath();
+                    oCtx.moveTo(0, -hh);
+                    oCtx.lineTo(0, -hh - rotDist);
+                    oCtx.stroke();
+
+                    // Rotation Handle Circle
+                    oCtx.beginPath();
+                    oCtx.arc(0, -hh - rotDist, 6 * invZoom, 0, Math.PI * 2);
+                    oCtx.fillStyle = '#ffffff';
+                    oCtx.fill();
+                    oCtx.stroke();
+
+                    // 4 Corner Resize Handles
+                    const corners = [
+                        { x: -hw, y: -hh },
+                        { x: hw, y: -hh },
+                        { x: hw, y: hh },
+                        { x: -hw, y: hh }
+                    ];
+                    corners.forEach(c => {
+                        oCtx.fillStyle = '#ffffff';
+                        oCtx.strokeStyle = '#6366f1';
+                        oCtx.lineWidth = 2 * invZoom;
+                        oCtx.fillRect(c.x - handleSize / 2, c.y - handleSize / 2, handleSize, handleSize);
+                        oCtx.strokeRect(c.x - handleSize / 2, c.y - handleSize / 2, handleSize, handleSize);
+                    });
+                }
+
+                oCtx.restore();
+            }
+
+            /* -------------------- HIT TESTING & POINTER MATH -------------------- */
+            getCanvasCoords(clientX, clientY) {
+                const rect = this.overlay.getBoundingClientRect();
+                return {
+                    x: (clientX - rect.left) / this.zoom,
+                    y: (clientY - rect.top) / this.zoom
+                };
+            }
+
+            toLocalSpace(px, py, layer) {
+                const dx = px - layer.x;
+                const dy = py - layer.y;
+                const rad = -((layer.rotation || 0) * Math.PI) / 180;
+                return {
+                    x: dx * Math.cos(rad) - dy * Math.sin(rad),
+                    y: dx * Math.sin(rad) + dy * Math.cos(rad)
+                };
+            }
+
+            hitTestHandles(px, py, layer) {
+                if (!layer || layer.locked || !layer.visible) return null;
+                const local = this.toLocalSpace(px, py, layer);
+                const hw = layer.width / 2;
+                const hh = layer.height / 2;
+                const tol = 16 / this.zoom;
+                const rotDist = 34 / this.zoom;
+
+                // Check rotation handle
+                if (Math.hypot(local.x - 0, local.y - (-hh - rotDist)) <= tol) {
+                    return 'rotate';
+                }
+
+                // Check 4 corners
+                const handles = {
+                    nw: { x: -hw, y: -hh },
+                    ne: { x: hw, y: -hh },
+                    se: { x: hw, y: hh },
+                    sw: { x: -hw, y: hh }
+                };
+                for (const [key, pos] of Object.entries(handles)) {
+                    if (Math.abs(local.x - pos.x) <= tol && Math.abs(local.y - pos.y) <= tol) {
+                        return key;
+                    }
+                }
+                return null;
+            }
+
+            hitTestLayers(px, py) {
+                for (let i = this.layers.length - 1; i >= 0; i--) {
+                    const layer = this.layers[i];
+                    if (!layer.visible) continue;
+                    const local = this.toLocalSpace(px, py, layer);
+                    const hw = Math.max(layer.width / 2, 12);
+                    const hh = Math.max(layer.height / 2, 12);
+                    if (Math.abs(local.x) <= hw && Math.abs(local.y) <= hh) {
+                        return layer;
+                    }
+                }
+                return null;
+            }
+
+            /* -------------------- LAYER ACTIONS & ALIGNMENT -------------------- */
+            getSelectedLayer() {
+                return this.layers.find(l => l.id === this.selectedId) || null;
+            }
+
+            deleteSelected() {
+                const sel = this.getSelectedLayer();
+                if (!sel || sel.locked) return;
+                this.layers = this.layers.filter(l => l.id !== sel.id);
+                this.selectedId = null;
+                this.saveHistory();
+                this.render();
+                this.updateUI();
+            }
+
+            duplicateSelected() {
+                const sel = this.getSelectedLayer();
+                if (!sel) return;
+                const copy = JSON.parse(JSON.stringify(sel));
+                copy.id = this.generateId();
+                copy.name = sel.name + ' (কপি)';
+                copy.x += 30;
+                copy.y += 30;
+                if (sel.imgElement) copy.imgElement = sel.imgElement;
+                this.layers.push(copy);
+                this.selectedId = copy.id;
+                this.saveHistory();
+                this.render();
+                this.updateUI();
+                this.showToast('লেয়ার ডুপ্লিকেট করা হয়েছে', 'info');
+            }
+
+            moveLayerOrder(dir) {
+                const idx = this.layers.findIndex(l => l.id === this.selectedId);
+                if (idx === -1) return;
+                if (dir === 'up' && idx < this.layers.length - 1) {
+                    [this.layers[idx], this.layers[idx + 1]] = [this.layers[idx + 1], this.layers[idx]];
+                } else if (dir === 'down' && idx > 0) {
+                    [this.layers[idx], this.layers[idx - 1]] = [this.layers[idx - 1], this.layers[idx]];
+                }
+                this.saveHistory();
+                this.render();
+                this.updateUI();
+            }
+
+            alignSelected(pos) {
+                const sel = this.getSelectedLayer();
+                if (!sel || sel.locked) return;
+                if (pos === 'left') sel.x = sel.width / 2;
+                if (pos === 'centerH') sel.x = this.width / 2;
+                if (pos === 'right') sel.x = this.width - sel.width / 2;
+                if (pos === 'top') sel.y = sel.height / 2;
+                if (pos === 'centerV') sel.y = this.height / 2;
+                if (pos === 'bottom') sel.y = this.height - sel.height / 2;
+                this.saveHistory();
+                this.render();
+                this.updateUI();
+            }
+
+            /* -------------------- UNDO / REDO HISTORY -------------------- */
+            saveHistory() {
+                const snapshot = JSON.stringify({
+                    width: this.width,
+                    height: this.height,
+                    bgConfig: this.bgConfig,
+                    layers: this.layers.map(l => {
+                        const { imgElement, ...rest } = l;
+                        return rest;
+                    })
+                });
+                if (this.history.length > 0 && this.history[this.history.length - 1] === snapshot) return;
+                this.history.push(snapshot);
+                if (this.history.length > this.maxHistory) this.history.shift();
+                this.redoStack = [];
+                this.updateHistoryButtons();
+            }
+
+            restoreSnapshot(snapshotStr) {
+                const data = JSON.parse(snapshotStr);
+                if (data.width !== this.width || data.height !== this.height) {
+                    this.initArtboard(data.width, data.height);
+                }
+                this.bgConfig = data.bgConfig;
+                this.layers = data.layers;
+                if (!this.layers.some(l => l.id === this.selectedId)) {
+                    this.selectedId = null;
+                }
+                this.render();
+                this.updateUI();
+                this.updateHistoryButtons();
+            }
+
+            undo() {
+                if (this.history.length <= 1) return;
+                const current = this.history.pop();
+                this.redoStack.push(current);
+                this.restoreSnapshot(this.history[this.history.length - 1]);
+            }
+
+            redo() {
+                if (this.redoStack.length === 0) return;
+                const next = this.redoStack.pop();
+                this.history.push(next);
+                this.restoreSnapshot(next);
+            }
+
+            updateHistoryButtons() {
+                document.getElementById('btnUndo').disabled = this.history.length <= 1;
+                document.getElementById('btnRedo').disabled = this.redoStack.length === 0;
+            }
+
+            /* -------------------- TOOL & DRAWER MANAGEMENT -------------------- */
+            setTool(toolName) {
+                this.activeTool = toolName === 'brush' ? 'brush' : 'select';
+                
+                document.querySelectorAll('.tool-btn').forEach(btn => {
+                    const isMatch = btn.dataset.tool === toolName;
+                    btn.classList.toggle('bg-indigo-600', isMatch);
+                    btn.classList.toggle('text-white', isMatch);
+                    btn.classList.toggle('shadow-md', isMatch);
+                    btn.classList.toggle('text-gray-400', !isMatch);
+                });
+
+                this.overlay.style.cursor = this.activeTool === 'brush' ? 'crosshair' : 'default';
+
+                if (toolName === 'select') {
+                    this.closeDrawer();
+                } else if (toolName === 'image') {
+                    document.getElementById('hiddenImageUpload').click();
+                } else {
+                    this.openDrawer(toolName);
+                }
+            }
+
+            openDrawer(section) {
+                const drawer = document.getElementById('leftDrawer');
+                const title = document.getElementById('drawerTitle');
+                const content = document.getElementById('drawerContent');
+                drawer.classList.remove('hidden');
+                drawer.classList.add('flex');
+
+                if (section === 'templates') {
+                    title.textContent = 'রেডিমেড টেমপ্লেট (Templates)';
+                    content.innerHTML = `
+                        <p class="text-xs text-gray-400">যেকোনো একটি প্রফেশনাল টেমপ্লেটে ক্লিক করে ডিজাইন শুরু করুন:</p>
+                        <div class="grid grid-cols-1 gap-3">
+                            <button onclick="studio.applyTemplate('sale')" class="group text-left bg-studio-850 hover:bg-studio-800 border border-studio-700 hover:border-indigo-500 rounded-xl p-3 transition">
+                                <div class="h-24 rounded-lg bg-gradient-to-br from-red-800 to-red-600 flex flex-col items-center justify-center text-white mb-2">
+                                    <span class="text-xs font-bold text-yellow-300">মেগা সেল অফার</span>
+                                    <span class="text-2xl font-extrabold">৫০% ছাড়</span>
+                                </div>
+                                <div class="text-xs font-semibold text-gray-200">সোশ্যাল মিডিয়া সেল পোস্ট (1080×1080)</div>
+                            </button>
+
+                            <button onclick="studio.applyTemplate('youtube')" class="group text-left bg-studio-850 hover:bg-studio-800 border border-studio-700 hover:border-indigo-500 rounded-xl p-3 transition">
+                                <div class="h-24 rounded-lg bg-gradient-to-r from-slate-950 to-slate-800 flex flex-col justify-center px-4 text-white mb-2 border border-slate-700">
+                                    <span class="text-[10px] bg-red-600 px-1.5 py-0.5 rounded w-fit mb-1">টিউটোরিয়াল</span>
+                                    <span class="text-sm font-bold">YouTube Thumbnail</span>
+                                </div>
+                                <div class="text-xs font-semibold text-gray-200">ইউটিউব থাম্বনেইল (1280×720)</div>
+                            </button>
+
+                            <button onclick="studio.applyTemplate('quote')" class="group text-left bg-studio-850 hover:bg-studio-800 border border-studio-700 hover:border-indigo-500 rounded-xl p-3 transition">
+                                <div class="h-24 rounded-lg bg-purple-50 flex flex-col items-center justify-center text-purple-950 mb-2 px-3 text-center">
+                                    <span class="text-lg font-serif font-bold">“সৃজনশীল উক্তি”</span>
+                                    <span class="text-[10px] text-purple-700 mt-1">— অনুপ্রেরণামূলক পোস্ট</span>
+                                </div>
+                                <div class="text-xs font-semibold text-gray-200">মিনিমাল উক্তি কার্ড (1080×1080)</div>
+                            </button>
+
+                            <button onclick="studio.applyTemplate('business')" class="group text-left bg-studio-850 hover:bg-studio-800 border border-studio-700 hover:border-indigo-500 rounded-xl p-3 transition">
+                                <div class="h-24 rounded-lg bg-slate-900 flex flex-col justify-center px-4 text-white mb-2 border border-sky-500/30">
+                                    <span class="text-sm font-bold text-white">তানভীর আহমেদ</span>
+                                    <span class="text-[11px] text-sky-400">গ্রাফিক্স ডিজাইনার কার্ড</span>
+                                </div>
+                                <div class="text-xs font-semibold text-gray-200">মডার্ন বিজনেস কার্ড (1050×600)</div>
+                            </button>
+                        </div>
+                    `;
+                } else if (section === 'text') {
+                    title.textContent = 'টেক্সট টুল (Typography)';
+                    content.innerHTML = `
+                        <p class="text-xs text-gray-400">বাংলা ও ইংরেজি প্রিমিয়াম ফন্টসহ টেক্সট যুক্ত করুন:</p>
+                        <div class="space-y-2.5">
+                            <button onclick="studio.addTextLayer('heading')" class="w-full py-3.5 px-4 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 hover:border-indigo-500 text-left transition">
+                                <div class="text-lg font-bold text-white">বড় শিরোনাম যোগ করুন</div>
+                                <div class="text-[11px] text-gray-400">Add a Heading (72px Bold)</div>
+                            </button>
+                            <button onclick="studio.addTextLayer('subheading')" class="w-full py-3 px-4 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 hover:border-indigo-500 text-left transition">
+                                <div class="text-sm font-semibold text-gray-200">উপ-শিরোনাম যোগ করুন</div>
+                                <div class="text-[11px] text-gray-400">Add a Subheading (40px Medium)</div>
+                            </button>
+                            <button onclick="studio.addTextLayer('body')" class="w-full py-2.5 px-4 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 hover:border-indigo-500 text-left transition">
+                                <div class="text-xs text-gray-300">সাধারণ অনুচ্ছেদ লেখা যোগ করুন</div>
+                                <div class="text-[11px] text-gray-400">Add Body Text (28px Regular)</div>
+                            </button>
+                        </div>
+                    `;
+                } else if (section === 'shapes') {
+                    title.textContent = 'শেপ ও ভেক্টর (Shapes)';
+                    content.innerHTML = `
+                        <p class="text-xs text-gray-400">ক্যানভাসে ভেক্টর শেপ যুক্ত করুন:</p>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button onclick="studio.addShapeLayer('rect')" class="p-4 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 hover:border-indigo-500 flex flex-col items-center gap-2 transition">
+                                <div class="w-10 h-10 bg-indigo-500 rounded-lg"></div>
+                                <span class="text-xs font-medium">আয়তক্ষেত্র</span>
+                            </button>
+                            <button onclick="studio.addShapeLayer('circle')" class="p-4 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 hover:border-indigo-500 flex flex-col items-center gap-2 transition">
+                                <div class="w-10 h-10 bg-pink-500 rounded-full"></div>
+                                <span class="text-xs font-medium">বৃত্ত (Circle)</span>
+                            </button>
+                            <button onclick="studio.addShapeLayer('triangle')" class="p-4 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 hover:border-indigo-500 flex flex-col items-center gap-2 transition">
+                                <i data-lucide="triangle" class="w-10 h-10 text-emerald-400 fill-emerald-400"></i>
+                                <span class="text-xs font-medium">ত্রিভুজ</span>
+                            </button>
+                            <button onclick="studio.addShapeLayer('star')" class="p-4 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 hover:border-indigo-500 flex flex-col items-center gap-2 transition">
+                                <i data-lucide="star" class="w-10 h-10 text-amber-400 fill-amber-400"></i>
+                                <span class="text-xs font-medium">তারকা (Star)</span>
+                            </button>
+                            <button onclick="studio.addShapeLayer('polygon')" class="p-4 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 hover:border-indigo-500 flex flex-col items-center gap-2 transition">
+                                <i data-lucide="hexagon" class="w-10 h-10 text-sky-400 fill-sky-400"></i>
+                                <span class="text-xs font-medium">ষড়ভুজ</span>
+                            </button>
+                            <button onclick="studio.addShapeLayer('line')" class="p-4 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 hover:border-indigo-500 flex flex-col items-center gap-2 transition">
+                                <div class="w-10 h-1.5 bg-purple-400 rounded-full my-4"></div>
+                                <span class="text-xs font-medium">রেখা (Line)</span>
+                            </button>
+                        </div>
+                    `;
+                } else if (section === 'brush') {
+                    title.textContent = 'ফ্রিহ্যান্ড ব্রাশ (Brush)';
+                    content.innerHTML = `
+                        <div class="p-3 rounded-xl bg-indigo-600/15 border border-indigo-500/30 text-xs text-indigo-200">
+                            মাউস বা আঙুল দিয়ে সরাসরি ক্যানভাসের উপর আঁকুন! আঁকা শেষ হলে এটি একটি আলাদা লেয়ার হিসেবে যুক্ত হবে।
+                        </div>
+                        <div class="space-y-4 pt-2">
+                            <div>
+                                <label class="block text-xs text-gray-300 mb-1.5">ব্রাশের রঙ (Brush Color)</label>
+                                <div class="flex items-center gap-2">
+                                    <input type="color" id="brushColorInput" value="${this.brushSettings.color}" class="w-10 h-9 cursor-pointer">
+                                    <div class="flex gap-1.5 flex-wrap">
+                                        ${['#ef4444','#f59e0b','#10b981','#3b82f6','#6366f1','#ec4899','#ffffff','#000000'].map(c => `
+                                            <button onclick="studio.setBrushColor('${c}')" style="background:${c}" class="w-6 h-6 rounded-full border border-white/20"></button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-gray-300">ব্রাশ সাইজ (Size)</span>
+                                    <span id="brushSizeVal" class="text-indigo-400 font-mono">${this.brushSettings.size}px</span>
+                                </div>
+                                <input type="range" id="brushSizeInput" min="2" max="80" value="${this.brushSettings.size}" class="w-full">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-gray-300">স্বচ্ছতা (Opacity)</span>
+                                    <span id="brushOpacityVal" class="text-indigo-400 font-mono">${Math.round(this.brushSettings.opacity * 100)}%</span>
+                                </div>
+                                <input type="range" id="brushOpacityInput" min="10" max="100" value="${Math.round(this.brushSettings.opacity * 100)}" class="w-full">
+                            </div>
+                        </div>
+                    `;
+                    document.getElementById('brushColorInput').oninput = (e) => { this.brushSettings.color = e.target.value; };
+                    document.getElementById('brushSizeInput').oninput = (e) => {
+                        this.brushSettings.size = parseInt(e.target.value);
+                        document.getElementById('brushSizeVal').textContent = `${this.brushSettings.size}px`;
+                    };
+                    document.getElementById('brushOpacityInput').oninput = (e) => {
+                        this.brushSettings.opacity = parseInt(e.target.value) / 100;
+                        document.getElementById('brushOpacityVal').textContent = `${e.target.value}%`;
+                    };
+                } else if (section === 'stickers') {
+                    title.textContent = 'স্টিকার ও আইকন (Stickers)';
+                    const stickers = [
+                        ['🔥', 'ফায়ার'], ['⭐', 'স্টার'], ['🎉', 'সেলিব্রেশন'], ['🚀', 'রকেট'],
+                        ['💡', 'আইডিয়া'], ['❤️', 'হার্ট'], ['✅', 'ভেরিফাইড'], ['👑', 'ক্রাউন'],
+                        ['🎯', 'টার্গেট'], ['💎', 'ডায়মন্ড'], ['⚡', 'ফ্ল্যাশ'], ['🎁', 'গিফট'],
+                        ['📢', 'মেগাফোন'], ['🏆', 'ট্রফি'], ['🎨', 'আর্ট'], ['✨', 'স্পার্কল']
+                    ];
+                    content.innerHTML = `
+                        <p class="text-xs text-gray-400">যেকোনো স্টিকারে ক্লিক করে ক্যানভাসে যোগ করুন:</p>
+                        <div class="grid grid-cols-4 gap-2">
+                            ${stickers.map(([em, lbl]) => `
+                                <button onclick="studio.addStickerLayer('${em}', '${lbl}')" class="aspect-square rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 hover:border-indigo-500 flex items-center justify-center text-2xl transition transform hover:scale-105" title="${lbl}">
+                                    ${em}
+                                </button>
+                            `).join('')}
+                        </div>
+                    `;
+                } else if (section === 'canvas') {
+                    title.textContent = 'ক্যানভাস ব্যাকগ্রাউন্ড';
+                    content.innerHTML = `
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-300 mb-1.5">ব্যাকগ্রাউন্ড ধরন</label>
+                                <div class="grid grid-cols-3 gap-1.5">
+                                    <button onclick="studio.setBgType('solid')" class="py-2 rounded-lg text-xs font-medium border ${this.bgConfig.type === 'solid' ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-studio-850 border-studio-700 text-gray-300'}">সলিড</button>
+                                    <button onclick="studio.setBgType('gradient')" class="py-2 rounded-lg text-xs font-medium border ${this.bgConfig.type === 'gradient' ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-studio-850 border-studio-700 text-gray-300'}">গ্রেডিয়েন্ট</button>
+                                    <button onclick="studio.setBgType('transparent')" class="py-2 rounded-lg text-xs font-medium border ${this.bgConfig.type === 'transparent' ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-studio-850 border-studio-700 text-gray-300'}">স্বচ্ছ</button>
+                                </div>
+                            </div>
+
+                            ${this.bgConfig.type !== 'transparent' ? `
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-[11px] text-gray-400 mb-1">রঙ ১ (Color 1)</label>
+                                        <input type="color" id="bgColor1" value="${this.bgConfig.color1}" class="w-full h-9 cursor-pointer">
+                                    </div>
+                                    ${this.bgConfig.type === 'gradient' ? `
+                                        <div>
+                                            <label class="block text-[11px] text-gray-400 mb-1">রঙ ২ (Color 2)</label>
+                                            <input type="color" id="bgColor2" value="${this.bgConfig.color2}" class="w-full h-9 cursor-pointer">
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            ` : ''}
+
+                            ${this.bgConfig.type === 'gradient' ? `
+                                <div>
+                                    <div class="flex justify-between text-xs mb-1">
+                                        <span class="text-gray-300">গ্রেডিয়েন্ট অ্যাঙ্গেল</span>
+                                        <span class="text-indigo-400 font-mono">${this.bgConfig.angle}°</span>
+                                    </div>
+                                    <input type="range" id="bgAngle" min="0" max="360" value="${this.bgConfig.angle}" class="w-full">
+                                </div>
+                            ` : ''}
+
+                            <div>
+                                <label class="block text-xs font-medium text-gray-300 mb-2">কুইক প্রিসেট ব্যাকগ্রাউন্ড</label>
+                                <div class="grid grid-cols-4 gap-2">
+                                    ${[
+                                        { type:'solid', c1:'#ffffff', c2:'#ffffff' },
+                                        { type:'solid', c1:'#0f172a', c2:'#0f172a' },
+                                        { type:'gradient', c1:'#6366f1', c2:'#ec4899' },
+                                        { type:'gradient', c1:'#0ea5e9', c2:'#10b981' },
+                                        { type:'gradient', c1:'#f59e0b', c2:'#ef4444' },
+                                        { type:'gradient', c1:'#1e1b4b', c2:'#312e81' },
+                                        { type:'gradient', c1:'#fdf4ff', c2:'#fae8ff' },
+                                        { type:'solid', c1:'#fef08a', c2:'#fef08a' }
+                                    ].map(p => `
+                                        <button onclick="studio.applyBgPreset('${p.type}','${p.c1}','${p.c2}')" 
+                                            style="background: ${p.type === 'gradient' ? `linear-gradient(135deg, ${p.c1}, ${p.c2})` : p.c1}"
+                                            class="h-9 rounded-lg border border-white/20 shadow-inner"></button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    const c1El = document.getElementById('bgColor1');
+                    if (c1El) c1El.oninput = (e) => { this.bgConfig.color1 = e.target.value; this.render(); };
+                    const c2El = document.getElementById('bgColor2');
+                    if (c2El) c2El.oninput = (e) => { this.bgConfig.color2 = e.target.value; this.render(); };
+                    const angEl = document.getElementById('bgAngle');
+                    if (angEl) angEl.oninput = (e) => { this.bgConfig.angle = parseInt(e.target.value); this.render(); };
+                }
+
+                lucide.createIcons();
+            }
+
+            setBrushColor(c) {
+                this.brushSettings.color = c;
+                const inp = document.getElementById('brushColorInput');
+                if (inp) inp.value = c;
+            }
+
+            setBgType(t) {
+                this.bgConfig.type = t;
+                this.saveHistory();
+                this.render();
+                this.openDrawer('canvas');
+            }
+
+            applyBgPreset(type, c1, c2) {
+                this.bgConfig = { type, color1: c1, color2: c2, angle: 135 };
+                this.saveHistory();
+                this.render();
+                this.openDrawer('canvas');
+            }
+
+            closeDrawer() {
+                const drawer = document.getElementById('leftDrawer');
+                drawer.classList.add('hidden');
+                drawer.classList.remove('flex');
+            }
+
+            /* -------------------- RIGHT INSPECTOR & LAYERS UI -------------------- */
+            updateUI() {
+                this.renderLayersList();
+                this.renderPropertiesPanel();
+                const sel = this.getSelectedLayer();
+                const alignBar = document.getElementById('floatingAlignBar');
+                if (sel) {
+                    alignBar.classList.remove('hidden');
+                    alignBar.classList.add('flex');
+                } else {
+                    alignBar.classList.add('hidden');
+                    alignBar.classList.remove('flex');
+                }
+                lucide.createIcons();
+            }
+
+            renderLayersList() {
+                const list = document.getElementById('layersList');
+                if (this.layers.length === 0) {
+                    list.innerHTML = `<div class="text-center text-xs text-gray-500 py-8">কোনো লেয়ার নেই</div>`;
+                    return;
+                }
+
+                // Render top-most layer first
+                const reversed = [...this.layers].reverse();
+                list.innerHTML = reversed.map(layer => {
+                    const isSelected = layer.id === this.selectedId;
+                    const iconMap = {
+                        text: 'type',
+                        rect: 'square',
+                        circle: 'circle',
+                        triangle: 'triangle',
+                        star: 'star',
+                        polygon: 'hexagon',
+                        line: 'minus',
+                        image: 'image',
+                        path: 'pen-tool'
+                    };
+                    const iconName = iconMap[layer.type] || 'layers';
+
+                    return `
+                        <div onclick="studio.selectLayerById('${layer.id}')" 
+                            class="flex items-center justify-between px-2.5 py-2 rounded-xl cursor-pointer transition border ${isSelected ? 'bg-indigo-600/20 border-indigo-500 text-white' : 'bg-studio-850/70 border-transparent hover:bg-studio-800 text-gray-300'}">
+                            <div class="flex items-center gap-2 overflow-hidden">
+                                <i data-lucide="${iconName}" class="w-3.5 h-3.5 shrink-0 ${isSelected ? 'text-indigo-400' : 'text-gray-400'}"></i>
+                                <span class="text-xs truncate font-medium ${!layer.visible ? 'opacity-40 line-through' : ''}">${layer.name}</span>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
+                                <button onclick="studio.toggleLayerLock('${layer.id}')" title="Lock/Unlock" class="p-1 rounded hover:bg-studio-700 ${layer.locked ? 'text-amber-400' : 'text-gray-500'}">
+                                    <i data-lucide="${layer.locked ? 'lock' : 'unlock'}" class="w-3 h-3"></i>
+                                </button>
+                                <button onclick="studio.toggleLayerVisibility('${layer.id}')" title="Show/Hide" class="p-1 rounded hover:bg-studio-700 ${layer.visible ? 'text-gray-300' : 'text-gray-600'}">
+                                    <i data-lucide="${layer.visible ? 'eye' : 'eye-off'}" class="w-3 h-3"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            selectLayerById(id) {
+                this.selectedId = id;
+                this.render();
+                this.updateUI();
+            }
+
+            toggleLayerVisibility(id) {
+                const l = this.layers.find(x => x.id === id);
+                if (!l) return;
+                l.visible = !l.visible;
+                this.saveHistory();
+                this.render();
+                this.updateUI();
+            }
+
+            toggleLayerLock(id) {
+                const l = this.layers.find(x => x.id === id);
+                if (!l) return;
+                l.locked = !l.locked;
+                this.saveHistory();
+                this.render();
+                this.updateUI();
+            }
+
+            renderPropertiesPanel() {
+                const panel = document.getElementById('propertiesPanel');
+                const sel = this.getSelectedLayer();
+
+                if (!sel) {
+                    panel.innerHTML = `
+                        <div class="space-y-4">
+                            <div class="p-3 rounded-xl bg-studio-850 border border-studio-800 text-center space-y-1.5">
+                                <i data-lucide="mouse-pointer-click" class="w-6 h-6 text-indigo-400 mx-auto"></i>
+                                <p class="text-xs font-semibold text-gray-200">কোনো এলিমেন্ট সিলেক্ট করা নেই</p>
+                                <p class="text-[11px] text-gray-400">ক্যানভাসের যেকোনো টেক্সট, শেপ বা ছবিতে ক্লিক করে এডিট করুন।</p>
+                            </div>
+
+                            <div class="space-y-2">
+                                <div class="text-[11px] font-bold uppercase text-gray-400">ক্যানভাস তথ্য (Artboard)</div>
+                                <div class="bg-studio-850 p-3 rounded-xl border border-studio-800 space-y-2">
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">রেজোলিউশন:</span>
+                                        <span class="font-mono text-gray-200">${this.width} × ${this.height} px</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">মোট লেয়ার:</span>
+                                        <span class="font-mono text-gray-200">${this.layers.length} টি</span>
+                                    </div>
+                                    <button onclick="studio.openDrawer('canvas')" class="w-full mt-2 py-2 rounded-lg bg-studio-800 hover:bg-studio-700 text-indigo-400 font-semibold transition">
+                                        ব্যাকগ্রাউন্ড পরিবর্তন করুন
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Common Transform & Appearance Controls
+                let html = `
+                    <!-- Transform Coordinates -->
+                    <div class="space-y-2">
+                        <div class="text-[11px] font-bold uppercase text-gray-400">অবস্থান ও আকার (Transform)</div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="bg-studio-850 border border-studio-700 rounded-lg px-2 py-1.5 flex items-center justify-between">
+                                <span class="text-gray-400">X</span>
+                                <input type="number" id="propX" value="${Math.round(sel.x)}" class="w-16 bg-transparent text-right font-mono text-white focus:outline-none">
+                            </div>
+                            <div class="bg-studio-850 border border-studio-700 rounded-lg px-2 py-1.5 flex items-center justify-between">
+                                <span class="text-gray-400">Y</span>
+                                <input type="number" id="propY" value="${Math.round(sel.y)}" class="w-16 bg-transparent text-right font-mono text-white focus:outline-none">
+                            </div>
+                            <div class="bg-studio-850 border border-studio-700 rounded-lg px-2 py-1.5 flex items-center justify-between">
+                                <span class="text-gray-400">W</span>
+                                <input type="number" id="propW" value="${Math.round(sel.width)}" class="w-16 bg-transparent text-right font-mono text-white focus:outline-none">
+                            </div>
+                            <div class="bg-studio-850 border border-studio-700 rounded-lg px-2 py-1.5 flex items-center justify-between">
+                                <span class="text-gray-400">H</span>
+                                <input type="number" id="propH" value="${Math.round(sel.height)}" class="w-16 bg-transparent text-right font-mono text-white focus:outline-none">
+                            </div>
+                        </div>
+                        <div class="bg-studio-850 border border-studio-700 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                            <span class="text-gray-400">ঘূর্ণন (Rotation)</span>
+                            <div class="flex items-center gap-2">
+                                <input type="range" id="propRotRange" min="-180" max="180" value="${Math.round(sel.rotation || 0)}" class="w-24">
+                                <span id="propRotVal" class="font-mono w-9 text-right">${Math.round(sel.rotation || 0)}°</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                // Type-Specific Properties: TEXT
+                if (sel.type === 'text') {
+                    html += `
+                        <div class="space-y-2.5 pt-2 border-t border-studio-800">
+                            <div class="text-[11px] font-bold uppercase text-indigo-400">টেক্সট সেটিংস (Typography)</div>
+                            <textarea id="propTextContent" rows="3" class="w-full bg-studio-850 border border-studio-700 focus:border-indigo-500 rounded-xl p-2.5 text-xs text-white focus:outline-none">${sel.text}</textarea>
+                            
+                            <div>
+                                <label class="block text-gray-400 mb-1">ফন্ট পরিবার (Font Family)</label>
+                                <select id="propFontFamily" class="w-full bg-studio-850 border border-studio-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                                    <option value='"Hind Siliguri", sans-serif' ${sel.fontFamily.includes('Hind') ? 'selected' : ''}>Hind Siliguri (বাংলা আধুনিক)</option>
+                                    <option value='"Noto Sans Bengali", sans-serif' ${sel.fontFamily.includes('Noto Sans') ? 'selected' : ''}>Noto Sans Bengali (বাংলা ক্লিন)</option>
+                                    <option value='"Noto Serif Bengali", serif' ${sel.fontFamily.includes('Noto Serif') ? 'selected' : ''}>Noto Serif Bengali (বাংলা সাহিত্যিক)</option>
+                                    <option value='"Poppins", sans-serif' ${sel.fontFamily.includes('Poppins') ? 'selected' : ''}>Poppins (Modern English)</option>
+                                    <option value='"Montserrat", sans-serif' ${sel.fontFamily.includes('Montserrat') ? 'selected' : ''}>Montserrat (Bold Geometric)</option>
+                                    <option value='"Playfair Display", serif' ${sel.fontFamily.includes('Playfair') ? 'selected' : ''}>Playfair Display (Luxury Serif)</option>
+                                </select>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-gray-400 mb-1">ফন্ট সাইজ (px)</label>
+                                    <input type="number" id="propFontSize" value="${sel.fontSize}" min="8" max="400" class="w-full bg-studio-850 border border-studio-700 rounded-lg px-2.5 py-1.5 text-white font-mono">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-400 mb-1">ওজন (Weight)</label>
+                                    <select id="propFontWeight" class="w-full bg-studio-850 border border-studio-700 rounded-lg px-2 py-1.5 text-white">
+                                        <option value="300" ${sel.fontWeight === '300' ? 'selected' : ''}>Light (300)</option>
+                                        <option value="400" ${sel.fontWeight === '400' ? 'selected' : ''}>Regular (400)</option>
+                                        <option value="600" ${sel.fontWeight === '600' ? 'selected' : ''}>SemiBold (600)</option>
+                                        <option value="700" ${sel.fontWeight === '700' ? 'selected' : ''}>Bold (700)</option>
+                                        <option value="800" ${sel.fontWeight === '800' ? 'selected' : ''}>ExtraBold (800)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex bg-studio-850 border border-studio-700 rounded-lg p-0.5">
+                                    <button onclick="studio.updateProp('align','left')" class="p-1.5 rounded ${sel.align === 'left' ? 'bg-indigo-600 text-white' : 'text-gray-400'}"><i data-lucide="align-left" class="w-3.5 h-3.5"></i></button>
+                                    <button onclick="studio.updateProp('align','center')" class="p-1.5 rounded ${sel.align === 'center' ? 'bg-indigo-600 text-white' : 'text-gray-400'}"><i data-lucide="align-center" class="w-3.5 h-3.5"></i></button>
+                                    <button onclick="studio.updateProp('align','right')" class="p-1.5 rounded ${sel.align === 'right' ? 'bg-indigo-600 text-white' : 'text-gray-400'}"><i data-lucide="align-right" class="w-3.5 h-3.5"></i></button>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-gray-400">রঙ</span>
+                                    <input type="color" id="propFillColor" value="${sel.fill}" class="w-9 h-8 cursor-pointer">
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // Type-Specific Properties: SHAPES
+                if (['rect', 'circle', 'triangle', 'star', 'polygon', 'line'].includes(sel.type)) {
+                    html += `
+                        <div class="space-y-2.5 pt-2 border-t border-studio-800">
+                            <div class="text-[11px] font-bold uppercase text-indigo-400">রঙ ও ফিল (Fill & Gradient)</div>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button onclick="studio.updateProp('fillType','solid')" class="py-1.5 rounded-lg border ${sel.fillType !== 'gradient' ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-studio-850 border-studio-700 text-gray-300'}">সলিড রঙ</button>
+                                <button onclick="studio.updateProp('fillType','gradient')" class="py-1.5 rounded-lg border ${sel.fillType === 'gradient' ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-studio-850 border-studio-700 text-gray-300'}">গ্রেডিয়েন্ট</button>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-gray-400 mb-1">প্রাথমিক রঙ</label>
+                                    <input type="color" id="propFillColor" value="${sel.fill === 'transparent' ? '#6366f1' : sel.fill}" class="w-full h-8 cursor-pointer">
+                                </div>
+                                ${sel.fillType === 'gradient' ? `
+                                    <div>
+                                        <label class="block text-gray-400 mb-1">দ্বিতীয় রঙ</label>
+                                        <input type="color" id="propFillColor2" value="${sel.fill2 || '#ec4899'}" class="w-full h-8 cursor-pointer">
+                                    </div>
+                                ` : ''}
+                            </div>
+                            ${sel.type === 'rect' ? `
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-gray-400">কর্নার রেডিয়াস (Radius)</span>
+                                        <span class="font-mono text-indigo-400">${sel.borderRadius || 0}px</span>
+                                    </div>
+                                    <input type="range" id="propRadius" min="0" max="200" value="${sel.borderRadius || 0}" class="w-full">
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }
+
+                // Type-Specific Properties: IMAGE FILTERS
+                if (sel.type === 'image') {
+                    const f = sel.filters || { brightness: 100, contrast: 100, saturate: 100, blur: 0, grayscale: 0, sepia: 0 };
+                    html += `
+                        <div class="space-y-2.5 pt-2 border-t border-studio-800">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-bold uppercase text-indigo-400">ইমেজ ফিল্টার (Adjustments)</span>
+                                <button onclick="studio.resetImageFilters()" class="text-[11px] text-gray-400 hover:text-white underline">রিসেট</button>
+                            </div>
+                            ${[
+                                ['brightness', 'উজ্জ্বলতা (Brightness)', 20, 200, '%'],
+                                ['contrast', 'কনট্রাস্ট (Contrast)', 20, 200, '%'],
+                                ['saturate', 'স্যাচুরেশন (Saturation)', 0, 200, '%'],
+                                ['grayscale', 'সাদাকালো (Grayscale)', 0, 100, '%'],
+                                ['sepia', 'সেপিয়া (Sepia)', 0, 100, '%'],
+                                ['blur', 'ব্লার (Blur)', 0, 20, 'px']
+                            ].map(([key, label, min, max, unit]) => `
+                                <div>
+                                    <div class="flex justify-between text-[11px] mb-0.5">
+                                        <span class="text-gray-300">${label}</span>
+                                        <span class="font-mono text-indigo-400">${f[key]}${unit}</span>
+                                    </div>
+                                    <input type="range" data-filter="${key}" min="${min}" max="${max}" value="${f[key]}" class="img-filter-slider w-full">
+                                </div>
+                            `).join('')}
+                            <div>
+                                <div class="flex justify-between text-[11px] mb-0.5">
+                                    <span class="text-gray-300">কর্নার রাউন্ড (Border Radius)</span>
+                                    <span class="font-mono text-indigo-400">${sel.borderRadius || 0}px</span>
+                                </div>
+                                <input type="range" id="propRadius" min="0" max="250" value="${sel.borderRadius || 0}" class="w-full">
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // Universal Opacity, Stroke & Drop Shadow
+                html += `
+                    <div class="space-y-2.5 pt-2 border-t border-studio-800">
+                        <div class="text-[11px] font-bold uppercase text-gray-400">অপাসিটি, বর্ডার ও শ্যাডো</div>
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-gray-300">স্বচ্ছতা (Opacity)</span>
+                                <span id="propOpacityVal" class="font-mono text-indigo-400">${Math.round((sel.opacity ?? 1) * 100)}%</span>
+                            </div>
+                            <input type="range" id="propOpacity" min="5" max="100" value="${Math.round((sel.opacity ?? 1) * 100)}" class="w-full">
+                        </div>
+
+                        ${sel.type !== 'path' ? `
+                            <div class="grid grid-cols-2 gap-2 items-center">
+                                <div>
+                                    <label class="block text-gray-400 mb-1">বর্ডার পুরুত্ব</label>
+                                    <input type="number" id="propStrokeW" min="0" max="40" value="${sel.strokeWidth || 0}" class="w-full bg-studio-850 border border-studio-700 rounded-lg px-2 py-1 text-white font-mono">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-400 mb-1">বর্ডার রঙ</label>
+                                    <input type="color" id="propStrokeColor" value="${sel.stroke || '#000000'}" class="w-full h-7 cursor-pointer">
+                                </div>
+                            </div>
+                        ` : `
+                            <div class="grid grid-cols-2 gap-2 items-center">
+                                <div>
+                                    <label class="block text-gray-400 mb-1">স্ট্রোক সাইজ</label>
+                                    <input type="number" id="propStrokeW" min="1" max="80" value="${sel.strokeWidth || 10}" class="w-full bg-studio-850 border border-studio-700 rounded-lg px-2 py-1 text-white font-mono">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-400 mb-1">স্ট্রোক রঙ</label>
+                                    <input type="color" id="propStrokeColor" value="${sel.stroke || '#6366f1'}" class="w-full h-7 cursor-pointer">
+                                </div>
+                            </div>
+                        `}
+
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-gray-300">ড্রপ শ্যাডো (Shadow Blur)</span>
+                                <span id="propShadowVal" class="font-mono text-indigo-400">${sel.shadowBlur || 0}px</span>
+                            </div>
+                            <input type="range" id="propShadowBlur" min="0" max="60" value="${sel.shadowBlur || 0}" class="w-full">
+                        </div>
+                    </div>
+                `;
+
+                panel.innerHTML = html;
+                this.bindInspectorListeners(sel);
+            }
+
+            updateProp(key, val) {
+                const sel = this.getSelectedLayer();
+                if (!sel) return;
+                sel[key] = val;
+                this.saveHistory();
+                this.render();
+                this.updateUI();
+            }
+
+            resetImageFilters() {
+                const sel = this.getSelectedLayer();
+                if (!sel || sel.type !== 'image') return;
+                sel.filters = { brightness: 100, contrast: 100, saturate: 100, blur: 0, grayscale: 0, sepia: 0 };
+                this.saveHistory();
+                this.render();
+                this.updateUI();
+            }
+
+            bindInspectorListeners(sel) {
+                const bindNum = (id, key) => {
+                    const el = document.getElementById(id);
+                    if (el) el.oninput = (e) => { sel[key] = parseFloat(e.target.value) || 0; this.render(); };
+                    if (el) el.onchange = () => this.saveHistory();
+                };
+                bindNum('propX', 'x');
+                bindNum('propY', 'y');
+                bindNum('propW', 'width');
+                bindNum('propH', 'height');
+                bindNum('propFontSize', 'fontSize');
+                bindNum('propStrokeW', 'strokeWidth');
+
+                const rotRange = document.getElementById('propRotRange');
+                if (rotRange) {
+                    rotRange.oninput = (e) => {
+                        sel.rotation = parseFloat(e.target.value);
+                        document.getElementById('propRotVal').textContent = `${sel.rotation}°`;
+                        this.render();
+                    };
+                    rotRange.onchange = () => this.saveHistory();
+                }
+
+                const txtEl = document.getElementById('propTextContent');
+                if (txtEl) {
+                    txtEl.oninput = (e) => { sel.text = e.target.value; this.render(); };
+                    txtEl.onchange = () => this.saveHistory();
+                }
+
+                const ffEl = document.getElementById('propFontFamily');
+                if (ffEl) ffEl.onchange = (e) => { sel.fontFamily = e.target.value; this.saveHistory(); this.render(); };
+
+                const fwEl = document.getElementById('propFontWeight');
+                if (fwEl) fwEl.onchange = (e) => { sel.fontWeight = e.target.value; this.saveHistory(); this.render(); };
+
+                const fillEl = document.getElementById('propFillColor');
+                if (fillEl) {
+                    fillEl.oninput = (e) => { sel.fill = e.target.value; this.render(); };
+                    fillEl.onchange = () => this.saveHistory();
+                }
+
+                const fill2El = document.getElementById('propFillColor2');
+                if (fill2El) {
+                    fill2El.oninput = (e) => { sel.fill2 = e.target.value; this.render(); };
+                    fill2El.onchange = () => this.saveHistory();
+                }
+
+                const strokeColEl = document.getElementById('propStrokeColor');
+                if (strokeColEl) {
+                    strokeColEl.oninput = (e) => { sel.stroke = e.target.value; this.render(); };
+                    strokeColEl.onchange = () => this.saveHistory();
+                }
+
+                const radEl = document.getElementById('propRadius');
+                if (radEl) {
+                    radEl.oninput = (e) => { sel.borderRadius = parseInt(e.target.value); this.render(); };
+                    radEl.onchange = () => this.saveHistory();
+                }
+
+                const opEl = document.getElementById('propOpacity');
+                if (opEl) {
+                    opEl.oninput = (e) => {
+                        sel.opacity = parseInt(e.target.value) / 100;
+                        document.getElementById('propOpacityVal').textContent = `${e.target.value}%`;
+                        this.render();
+                    };
+                    opEl.onchange = () => this.saveHistory();
+                }
+
+                const shEl = document.getElementById('propShadowBlur');
+                if (shEl) {
+                    shEl.oninput = (e) => {
+                        sel.shadowBlur = parseInt(e.target.value);
+                        sel.shadowColor = 'rgba(0,0,0,0.45)';
+                        sel.shadowOffsetY = Math.round(sel.shadowBlur * 0.35);
+                        document.getElementById('propShadowVal').textContent = `${sel.shadowBlur}px`;
+                        this.render();
+                    };
+                    shEl.onchange = () => this.saveHistory();
+                }
+
+                document.querySelectorAll('.img-filter-slider').forEach(slider => {
+                    slider.oninput = (e) => {
+                        const key = e.target.dataset.filter;
+                        sel.filters[key] = parseInt(e.target.value);
+                        this.render();
+                    };
+                    slider.onchange = () => { this.saveHistory(); this.updateUI(); };
+                });
+            }
+
+            /* -------------------- EXPORT & PROJECT SAVE/LOAD -------------------- */
+            exportImage() {
+                const scale = parseInt(document.getElementById('exportScale').value) || 1;
+                const exportCanvas = document.createElement('canvas');
+                exportCanvas.width = this.width * scale;
+                exportCanvas.height = this.height * scale;
+                const eCtx = exportCanvas.getContext('2d');
+                eCtx.scale(scale, scale);
+
+                // If JPG and transparent background, fill white first
+                if (this.exportFormat === 'jpeg' && this.bgConfig.type === 'transparent') {
+                    eCtx.fillStyle = '#ffffff';
+                    eCtx.fillRect(0, 0, this.width, this.height);
+                }
+
+                this.render(eCtx, true);
+
+                const quality = parseInt(document.getElementById('jpgQualitySlider').value) / 100;
+                const mime = this.exportFormat === 'jpeg' ? 'image/jpeg' : 'image/png';
+                const dataUrl = exportCanvas.toDataURL(mime, quality);
+
+                const projectName = (document.getElementById('projectNameInput').value || 'prodesign-art').trim().replace(/\s+/g, '_');
+                const link = document.createElement('a');
+                link.download = `${projectName}_${this.width * scale}x${this.height * scale}.${this.exportFormat === 'jpeg' ? 'jpg' : 'png'}`;
+                link.href = dataUrl;
+                link.click();
+
+                document.getElementById('exportModal').classList.add('hidden');
+                this.showToast('হাই-রেজোলিউশন ইমেজ ডাউনলোড শুরু হয়েছে!', 'success');
+            }
+
+            saveProjectJson() {
+                const payload = {
+                    app: 'ProDesignStudio',
+                    version: '1.0',
+                    projectName: document.getElementById('projectNameInput').value,
+                    width: this.width,
+                    height: this.height,
+                    bgConfig: this.bgConfig,
+                    layers: this.layers.map(l => {
+                        const { imgElement, ...rest } = l;
+                        return rest;
+                    })
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${payload.projectName.replace(/\s+/g, '_') || 'project'}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                this.showToast('প্রজেক্ট ফাইল (.json) সেভ হয়েছে!', 'success');
+            }
+
+            loadProjectJson(file) {
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        if (!data.layers || !data.width) throw new Error('Invalid file');
+                        if (data.projectName) document.getElementById('projectNameInput').value = data.projectName;
+                        this.initArtboard(data.width, data.height);
+                        this.bgConfig = data.bgConfig || this.bgConfig;
+                        this.layers = data.layers;
+                        this.selectedId = null;
+                        this.fitZoomToScreen();
+                        this.saveHistory();
+                        this.render();
+                        this.updateUI();
+                        this.showToast('প্রজেক্ট সফলভাবে লোড হয়েছে!', 'success');
+                    } catch (err) {
+                        this.showToast('দুঃখিত, ফাইলটি সঠিক প্রজেক্ট ফাইল নয়!', 'error');
+                    }
+                };
+                reader.readAsText(file);
+            }
+
+            showToast(msg, type = 'info') {
+                const container = document.getElementById('toastContainer');
+                const toast = document.createElement('div');
+                const colors = {
+                    success: 'bg-emerald-600 border-emerald-400 text-white',
+                    error: 'bg-red-600 border-red-400 text-white',
+                    info: 'bg-studio-800 border-indigo-500 text-gray-100'
+                };
+                toast.className = `px-4 py-2.5 rounded-xl border shadow-xl text-xs font-medium flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+                toast.textContent = msg;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(10px)';
+                    setTimeout(() => toast.remove(), 300);
+                }, 2600);
+            }
+
+            /* -------------------- EVENT LISTENERS -------------------- */
+            bindEvents() {
+                // Tool Dock Buttons
+                document.querySelectorAll('.tool-btn').forEach(btn => {
+                    btn.addEventListener('click', () => this.setTool(btn.dataset.tool));
+                });
+
+                document.getElementById('btnCanvasSettings').addEventListener('click', () => this.openDrawer('canvas'));
+                document.getElementById('btnCloseDrawer').addEventListener('click', () => this.closeDrawer());
+
+                // Hidden Image Upload
+                document.getElementById('hiddenImageUpload').addEventListener('change', (e) => {
+                    this.handleImageUpload(e.target.files[0]);
+                    e.target.value = '';
+                });
+
+                // Preset Selector
+                document.getElementById('presetSelect').addEventListener('change', (e) => {
+                    const val = e.target.value;
+                    if (val === 'custom') {
+                        document.getElementById('customSizeModal').classList.remove('hidden');
+                        return;
+                    }
+                    const [w, h] = val.split('x').map(Number);
+                    this.initArtboard(w, h);
+                    this.fitZoomToScreen();
+                    this.saveHistory();
+                    this.render();
+                    this.updateUI();
+                });
+
+                // Custom Size Modal
+                document.getElementById('btnCancelCustomSize').onclick = () => {
+                    document.getElementById('customSizeModal').classList.add('hidden');
+                };
+                document.getElementById('btnApplyCustomSize').onclick = () => {
+                    const w = Math.max(100, Math.min(4000, parseInt(document.getElementById('customWidthInput').value) || 1080));
+                    const h = Math.max(100, Math.min(4000, parseInt(document.getElementById('customHeightInput').value) || 1080));
+                    this.initArtboard(w, h);
+                    this.fitZoomToScreen();
+                    this.saveHistory();
+                    this.render();
+                    this.updateUI();
+                    document.getElementById('customSizeModal').classList.add('hidden');
+                };
+
+                // Top Header Controls
+                document.getElementById('btnUndo').onclick = () => this.undo();
+                document.getElementById('btnRedo').onclick = () => this.redo();
+                document.getElementById('btnToggleGrid').onclick = (e) => {
+                    this.showGrid = !this.showGrid;
+                    e.currentTarget.classList.toggle('bg-indigo-600', this.showGrid);
+                    e.currentTarget.classList.toggle('text-white', this.showGrid);
+                    this.renderOverlay();
+                };
+                document.getElementById('btnClearCanvas').onclick = () => {
+                    this.layers = [];
+                    this.selectedId = null;
+                    this.bgConfig = { type: 'solid', color1: '#ffffff', color2: '#e2e8f0', angle: 135 };
+                    this.saveHistory();
+                    this.render();
+                    this.updateUI();
+                    this.showToast('নতুন সাদা ক্যানভাস প্রস্তুত!', 'info');
+                };
+
+                // Zoom Controls
+                document.getElementById('btnZoomIn').onclick = () => {
+                    this.zoom = Math.min(2.5, this.zoom + 0.1);
+                    this.updateStageTransform();
+                    this.renderOverlay();
+                };
+                document.getElementById('btnZoomOut').onclick = () => {
+                    this.zoom = Math.max(0.15, this.zoom - 0.1);
+                    this.updateStageTransform();
+                    this.renderOverlay();
+                };
+                document.getElementById('zoomLabel').onclick = () => {
+                    this.fitZoomToScreen();
+                    this.renderOverlay();
+                };
+
+                // Wheel Zoom on Workspace
+                this.workspace.addEventListener('wheel', (e) => {
+                    e.preventDefault();
+                    const delta = e.deltaY < 0 ? 0.06 : -0.06;
+                    this.zoom = Math.max(0.15, Math.min(2.5, this.zoom + delta));
+                    this.updateStageTransform();
+                    this.renderOverlay();
+                }, { passive: false });
+
+                // Save / Load / Export Modals
+                document.getElementById('btnSaveJson').onclick = () => this.saveProjectJson();
+                document.getElementById('inputLoadJson').onchange = (e) => {
+                    this.loadProjectJson(e.target.files[0]);
+                    e.target.value = '';
+                };
+
+                document.getElementById('btnOpenExport').onclick = () => {
+                    document.getElementById('exportModal').classList.remove('hidden');
+                };
+                document.getElementById('btnCloseExport').onclick = () => {
+                    document.getElementById('exportModal').classList.add('hidden');
+                };
+
+                document.querySelectorAll('.export-fmt-btn').forEach(btn => {
+                    btn.onclick = () => {
+                        this.exportFormat = btn.dataset.format;
+                        document.querySelectorAll('.export-fmt-btn').forEach(b => {
+                            const active = b.dataset.format === this.exportFormat;
+                            b.classList.toggle('border-indigo-500', active);
+                            b.classList.toggle('bg-indigo-600/20', active);
+                            b.classList.toggle('text-white', active);
+                            b.classList.toggle('border-studio-700', !active);
+                            b.classList.toggle('bg-studio-850', !active);
+                        });
+                        document.getElementById('jpgQualityBox').classList.toggle('hidden', this.exportFormat !== 'jpeg');
+                    };
+                });
+
+                document.getElementById('jpgQualitySlider').oninput = (e) => {
+                    document.getElementById('jpgQualityVal').textContent = `${e.target.value}%`;
+                };
+                document.getElementById('btnConfirmDownload').onclick = () => this.exportImage();
+
+                // Mobile Inspector Drawer Toggle
+                document.getElementById('btnMobileInspector').onclick = () => {
+                    const sb = document.getElementById('rightSidebar');
+                    sb.classList.toggle('hidden');
+                    sb.classList.toggle('fixed');
+                    sb.classList.toggle('inset-y-14');
+                    sb.classList.toggle('right-0');
+                    sb.classList.toggle('flex');
+                };
+                document.getElementById('btnCloseMobileInspector').onclick = () => {
+                    const sb = document.getElementById('rightSidebar');
+                    sb.classList.add('hidden');
+                    sb.classList.remove('fixed', 'inset-y-14', 'right-0', 'flex');
+                };
+
+                // Pointer Interactions (Mouse + Touch Unified)
+                const onPointerDown = (clientX, clientY, target) => {
+                    // Pan Mode with Spacebar
+                    if (this.isSpacePressed) {
+                        this.isDragging = true;
+                        this.dragMode = 'pan';
+                        this.dragStart = { x: clientX - this.panX, y: clientY - this.panY };
+                        return;
+                    }
+
+                    const pt = this.getCanvasCoords(clientX, clientY);
+
+                    // Brush Drawing Mode
+                    if (this.activeTool === 'brush') {
+                        this.isDrawingBrush = true;
+                        this.currentStroke = {
+                            points: [{ x: pt.x, y: pt.y }]
+                        };
+                        return;
+                    }
+
+                    // Select & Transform Mode
+                    const currentSel = this.getSelectedLayer();
+                    if (currentSel) {
+                        const handle = this.hitTestHandles(pt.x, pt.y, currentSel);
+                        if (handle) {
+                            this.isDragging = true;
+                            this.dragMode = handle === 'rotate' ? 'rotate' : 'resize';
+                            this.activeHandle = handle;
+                            this.dragStart = { x: pt.x, y: pt.y };
+                            this.initialLayerState = { ...currentSel };
+                            return;
+                        }
+                    }
+
+                    const hitLayer = this.hitTestLayers(pt.x, pt.y);
+                    if (hitLayer) {
+                        this.selectedId = hitLayer.id;
+                        if (!hitLayer.locked) {
+                            this.isDragging = true;
+                            this.dragMode = 'move';
+                            this.dragStart = { x: pt.x - hitLayer.x, y: pt.y - hitLayer.y };
+                        }
+                        this.render();
+                        this.updateUI();
+                    } else if (target === this.overlay) {
+                        this.selectedId = null;
+                        this.render();
+                        this.updateUI();
+                    }
+                };
+
+                const onPointerMove = (clientX, clientY) => {
+                    if (this.isDragging && this.dragMode === 'pan') {
+                        this.panX = clientX - this.dragStart.x;
+                        this.panY = clientY - this.dragStart.y;
+                        this.updateStageTransform();
+                        return;
+                    }
+
+                    const pt = this.getCanvasCoords(clientX, clientY);
+
+                    if (this.isDrawingBrush && this.currentStroke) {
+                        this.currentStroke.points.push({ x: pt.x, y: pt.y });
+                        this.renderOverlay();
+                        return;
+                    }
+
+                    if (!this.isDragging) return;
+                    const sel = this.getSelectedLayer();
+                    if (!sel || sel.locked) return;
+
+                    if (this.dragMode === 'move') {
+                        sel.x = pt.x - this.dragStart.x;
+                        sel.y = pt.y - this.dragStart.y;
+                        // Subtle magnetic center snap
+                        if (Math.abs(sel.x - this.width / 2) < 8) sel.x = this.width / 2;
+                        if (Math.abs(sel.y - this.height / 2) < 8) sel.y = this.height / 2;
+                        this.render();
+                    } else if (this.dragMode === 'rotate') {
+                        const angle = Math.atan2(pt.y - sel.y, pt.x - sel.x) * (180 / Math.PI) + 90;
+                        sel.rotation = Math.round(angle);
+                        this.render();
+                    } else if (this.dragMode === 'resize') {
+                        const local = this.toLocalSpace(pt.x, pt.y, this.initialLayerState);
+                        const newW = Math.max(24, Math.abs(local.x) * 2);
+                        const newH = Math.max(24, Math.abs(local.y) * 2);
+                        if (sel.type === 'text') {
+                            const ratio = newH / (this.initialLayerState.height || 1);
+                            sel.fontSize = Math.max(12, Math.round(this.initialLayerState.fontSize * ratio));
+                        }
+                        sel.width = Math.round(newW);
+                        sel.height = Math.round(newH);
+                        this.render();
+                    }
+                };
+
+                const onPointerUp = () => {
+                    if (this.isDrawingBrush && this.currentStroke) {
+                        const pts = this.currentStroke.points;
+                        if (pts.length > 2) {
+                            const xs = pts.map(p => p.x);
+                            const ys = pts.map(p => p.y);
+                            const minX = Math.min(...xs);
+                            const maxX = Math.max(...xs);
+                            const minY = Math.min(...ys);
+                            const maxY = Math.max(...ys);
+                            const cx = (minX + maxX) / 2;
+                            const cy = (minY + maxY) / 2;
+                            const w = Math.max(20, maxX - minX);
+                            const h = Math.max(20, maxY - minY);
+
+                            const relPoints = pts.map(p => ({ x: p.x - cx, y: p.y - cy }));
+                            this.addLayer({
+                                type: 'path',
+                                name: 'ব্রাশ স্ট্রোক (Drawing)',
+                                x: cx,
+                                y: cy,
+                                width: w,
+                                height: h,
+                                origWidth: w,
+                                origHeight: h,
+                                points: relPoints,
+                                stroke: this.brushSettings.color,
+                                strokeWidth: this.brushSettings.size,
+                                opacity: this.brushSettings.opacity
+                            }, false);
+                        }
+                        this.isDrawingBrush = false;
+                        this.currentStroke = null;
+                        this.render();
+                    }
+
+                    if (this.isDragging) {
+                        if (this.dragMode !== 'pan') {
+                            this.saveHistory();
+                            this.updateUI();
+                        }
+                        this.isDragging = false;
+                        this.dragMode = null;
+                    }
+                };
+
+                // Mouse Events
+                this.overlay.addEventListener('mousedown', (e) => onPointerDown(e.clientX, e.clientY, e.target));
+                window.addEventListener('mousemove', (e) => onPointerMove(e.clientX, e.clientY));
+                window.addEventListener('mouseup', onPointerUp);
+
+                // Touch Events for Mobile/Tablet
+                this.overlay.addEventListener('touchstart', (e) => {
+                    if (e.touches.length === 1) {
+                        e.preventDefault();
+                        const t = e.touches[0];
+                        onPointerDown(t.clientX, t.clientY, e.target);
+                    }
+                }, { passive: false });
+
+                window.addEventListener('touchmove', (e) => {
+                    if ((this.isDragging || this.isDrawingBrush) && e.touches.length === 1) {
+                        const t = e.touches[0];
+                        onPointerMove(t.clientX, t.clientY);
+                    }
+                }, { passive: false });
+
+                window.addEventListener('touchend', onPointerUp);
+
+                // Double click on text layer to focus text input
+                this.overlay.addEventListener('dblclick', () => {
+                    const sel = this.getSelectedLayer();
+                    if (sel && sel.type === 'text') {
+                        const txtInput = document.getElementById('propTextContent');
+                        if (txtInput) {
+                            txtInput.focus();
+                            txtInput.select();
+                        }
+                    }
+                });
+
+                // Keyboard Shortcuts
+                window.addEventListener('keydown', (e) => {
+                    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+
+                    if (e.code === 'Space') {
+                        this.isSpacePressed = true;
+                        this.overlay.style.cursor = 'grab';
+                    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+                        e.preventDefault();
+                        this.undo();
+                    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+                        e.preventDefault();
+                        this.redo();
+                    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
+                        e.preventDefault();
+                        this.duplicateSelected();
+                    } else if (e.key === 'Delete' || e.key === 'Backspace') {
+                        this.deleteSelected();
+                    } else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+                        const sel = this.getSelectedLayer();
+                        if (!sel || sel.locked) return;
+                        e.preventDefault();
+                        const step = e.shiftKey ? 10 : 1;
+                        if (e.key === 'ArrowUp') sel.y -= step;
+                        if (e.key === 'ArrowDown') sel.y += step;
+                        if (e.key === 'ArrowLeft') sel.x -= step;
+                        if (e.key === 'ArrowRight') sel.x += step;
+                        this.render();
+                    }
+                });
+
+                window.addEventListener('keyup', (e) => {
+                    if (e.code === 'Space') {
+                        this.isSpacePressed = false;
+                        this.overlay.style.cursor = this.activeTool === 'brush' ? 'crosshair' : 'default';
+                    }
+                });
+
+                window.addEventListener('resize', () => this.renderOverlay());
+            }
+        }
+
+        // Launch Application
+        let studio;
+        window.onload = () => {
+            lucide.createIcons();
+            studio = new ProDesignStudio();
+        };
+    </script>
 </body>
 </html>
