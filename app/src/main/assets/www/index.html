@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b0d17">
+<title>এডমিন প্যানেল</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+[hidden]{display:none!important}
+:root{--bg:#0b0d17;--card:#141828;--card2:#1a1f35;--line:rgba(255,255,255,.09);--txt:#eef1ff;--muted:#8f98ba;--ac:#7c5cff;--cy:#00d4ff;--pk:#ff4d8d;--gr:#4be3a4}
+body{font-family:'Hind Siliguri','Poppins',system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;display:flex;justify-content:center}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(600px 380px at 10% -5%,rgba(124,92,255,.28),transparent 62%),radial-gradient(500px 380px at 100% 0,rgba(0,212,255,.14),transparent 62%)}
+.wrap{position:relative;width:100%;max-width:720px;padding:0 16px 40px}
+.logo{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:20px;background:linear-gradient(135deg,var(--ac),var(--cy));box-shadow:0 8px 22px -8px rgba(124,92,255,.9)}
+.login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:14px;max-width:380px;margin:0 auto}
+.login h1{margin:8px 0 0;font:700 24px 'Poppins','Hind Siliguri'}
+.login p{margin:0 0 6px;color:var(--muted);font-size:13.5px}
+.hdr{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:14px 0 10px;background:linear-gradient(180deg,rgba(11,13,23,.97) 75%,transparent)}
+.hdr b{flex:1;font:700 17px 'Poppins','Hind Siliguri'}
+.hdr b small{display:block;font:500 11px 'Hind Siliguri';color:var(--muted)}
+label{display:block;margin:12px 0 6px;font-size:12.5px;font-weight:600;color:#b9c2e0}
+input,textarea{width:100%;padding:12px 14px;border-radius:13px;background:var(--card2);border:1px solid var(--line);color:var(--txt);font:500 14px 'Hind Siliguri';outline:0}
+textarea{min-height:120px;resize:vertical;font:12.5px/1.5 ui-monospace,Menlo,monospace}
+input:focus,textarea:focus{border-color:var(--ac)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 20px;border:0;border-radius:13px;font:700 14px 'Hind Siliguri';color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--ac),#5a7bff)}
+.btn:active{transform:scale(.97)}
+.btn.sec{background:rgba(255,255,255,.08);border:1px solid var(--line)}
+.btn.full{width:100%;margin-top:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 14px}
+.stat{padding:14px 12px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.stat b{display:block;font:700 22px 'Poppins'}
+.stat span{font-size:11.5px;color:var(--muted)}
+.tabs{display:flex;gap:6px;padding:5px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tab{flex:1;white-space:nowrap;padding:10px 14px;border:0;border-radius:12px;background:none;color:var(--muted);font:600 13px 'Hind Siliguri';cursor:pointer}
+.tab.on{color:#fff;background:rgba(124,92,255,.22)}
+.pane{display:none}.pane.on{display:block;animation:in .25s both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{padding:16px;border-radius:20px;background:var(--card);border:1px solid var(--line);margin-bottom:16px}
+.card h3{margin:0 0 4px;font-size:15.5px}
+.card .hint{margin:0 0 4px;font-size:12.5px;color:var(--muted);line-height:1.6}
+.prev{display:none;margin-top:10px;width:130px;aspect-ratio:1;border-radius:14px;object-fit:contain;background:#0d1020;border:1px solid var(--line)}
+.adbox{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:15px;background:linear-gradient(135deg,rgba(255,77,141,.12),rgba(255,122,92,.08));border:1px solid rgba(255,77,141,.3)}
+.adbox label{flex:1;margin:0;font-size:13px;line-height:1.4}
+.adbox label small{display:block;margin-top:3px;font-weight:500;font-size:11.5px;color:var(--muted)}
+.adbox input{width:84px;text-align:center;font-weight:700;font-size:17px;padding:10px}
+.vrow{display:flex;gap:12px;align-items:center;padding:10px;border-radius:16px;background:var(--card2);border:1px solid var(--line);margin-top:10px}
+.vrow img{width:64px;aspect-ratio:1;object-fit:contain;border-radius:11px;background:#0d1020;flex:none}
+.vrow .t{flex:1;min-width:0}
+.vrow h4{margin:0 0 4px;font-size:14px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.vrow small{color:var(--muted);font-size:11.5px}
+.tag{display:inline-block;margin-left:4px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;color:#ffd0e2;background:rgba(255,77,141,.18);border:1px solid rgba(255,77,141,.35)}
+.tag.free{color:var(--gr);background:rgba(75,227,164,.12);border-color:rgba(75,227,164,.35)}
+.ib{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#dfe5ff;cursor:pointer;font-size:16px}
+.ib.del{color:#ff8fa8;border-color:rgba(255,77,141,.35)}
+.urow{display:flex;align-items:center;gap:12px;padding:10px 0;content-visibility:auto;contain-intrinsic-size:auto 58px;border-bottom:1px solid var(--line)}
+.urow:last-child{border:0}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--pk),var(--ac));font-weight:700;overflow:hidden;flex:none}
+.av img{width:100%;height:100%;object-fit:cover}
+.urow small{display:block;color:var(--muted);font-size:11.5px}
+.err{color:#ff8fa8;font-size:13px;min-height:18px}
+.empty{text-align:center;padding:30px;color:var(--muted);font-size:13.5px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:99;padding:11px 20px;border-radius:999px;font-size:13px;font-weight:600;background:#1c2140;border:1px solid var(--line);animation:in .3s both}
+.sw{position:relative;width:56px;height:32px;flex:none;cursor:pointer;margin:0}
+.sw input{display:none}
+.sw i{position:absolute;inset:0;border-radius:999px;background:#2a3050;border:1px solid var(--line);transition:.3s}
+.sw i::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.4);transition:.3s}
+.sw input:checked+i{background:linear-gradient(135deg,var(--ac),var(--cy));box-shadow:0 0 18px rgba(0,212,255,.5)}
+.sw input:checked+i::after{transform:translateX(24px)}
+select{width:100%;padding:12px 14px;border-radius:13px;background:var(--card2);border:1px solid var(--line);color:var(--txt);font:500 14px 'Hind Siliguri';outline:0}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="wrap" id="login">
+  <form class="login" id="lf">
+    <div class="logo">🛡️</div>
+    <h1>এডমিন লগইন</h1>
+    <p>শুধু অ্যাডমিনের জন্য। ইমেইল ও পাসওয়ার্ড দিন।</p>
+    <input id="em" type="email" placeholder="ইমেইল" required autocomplete="username">
+    <input id="pw" type="password" placeholder="পাসওয়ার্ড" required autocomplete="current-password">
+    <div class="err" id="err"></div>
+    <button class="btn" type="submit">লগইন করুন</button>
+  </form>
+</div>
+
+<!-- PANEL -->
+<div class="wrap" id="panel" hidden>
+  <div class="hdr"><div class="logo">🎬</div><b>এডমিন প্যানেল<small id="who"></small></b><button class="btn sec" id="out" style="padding:9px 14px">লগআউট</button></div>
+
+  <div class="stats">
+    <div class="stat"><b id="sV">0</b><span>মোট ভিডিও</span></div>
+    <div class="stat"><b id="sW">0</b><span>মোট ভিউ</span></div>
+    <div class="stat"><b id="sU">0</b><span>মোট ইউজার</span></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-t="videos">🎬 ভিডিও</button>
+    <button class="tab" data-t="ads">💰 বিজ্ঞাপন</button>
+    <button class="tab" data-t="bot"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-3px;margin-right:5px"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>টেলিগ্রাম</button>
+    <button class="tab" data-t="users">👥 ইউজার</button>
+  </div>
+
+  <!-- Videos -->
+  <div class="pane on" id="t-videos">
+    <form class="card" id="vf">
+      <h3 id="fTitle">নতুন ভিডিও আপলোড</h3>
+      <label>ভিডিওর টাইটেল</label>
+      <input id="vt" placeholder="যেমন: ভিডিওতে সব দেখিয়ে দিল" required>
+      <label>ভিডিও কোড / লিংক / এম্বেড কোড</label>
+      <textarea id="vc" style="min-height:78px" placeholder="যেকোনো একটি দিন:&#10;• ghO6wA_GC-3Aj  (Fembed কোড)&#10;• 1250767562  (Vimeo ID)&#10;• <iframe src=&quot;...&quot;></iframe>&#10;• YouTube / Vimeo / .mp4 লিংক" required></textarea>
+      <p class="hint" style="margin-top:6px">iframe কোড পেস্ট করলে নিজে থেকে লিংক বের করে নেবে। Vimeo ছাড়া অন্য ভিডিওতে থাম্বনেইল লিংক দেওয়া লাগবে।</p>
+
+      <div class="adbox">
+        <label for="vad">🔓 এই ভিডিও আনলক করতে কয়টি বিজ্ঞাপন দেখতে হবে?<small>১–১০ লিখুন · ০ = ফ্রি ভিডিও · খালি = সাধারণ সেটিং (বিজ্ঞাপন ট্যাব)</small></label>
+        <input id="vad" type="number" min="0" max="10" inputmode="numeric" placeholder="—">
+      </div>
+
+      <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="vn" style="width:auto"> প্লেয়ার না চললে এটা চালু করুন (পপআপ সুরক্ষা বন্ধ হবে)</label>
+      <label>ভিডিওর মাপ (রেশিও)</label>
+      <select id="vr"><option value="">অটো (Vimeo/ফাইল নিজে ধরবে)</option><option value="16:9">16:9 — আড়াআড়ি</option><option value="9:16">9:16 — লম্বা (রিলস)</option><option value="4:5">4:5</option><option value="1:1">1:1 — চৌকো</option></select>
+      <label>থাম্বনেইল লিংক (খালি রাখলে অটো নেবে)</label>
+      <input id="vh" type="url" placeholder="https://...jpg">
+      <img class="prev" id="prev" alt="">
+      <div style="display:flex;gap:10px;margin-top:6px">
+        <button class="btn full" id="vs" type="submit">⬆ আপলোড করুন</button>
+        <button class="btn sec full" id="vx" type="button" hidden>বাতিল</button>
+      </div>
+    </form>
+    <div class="card"><h3>আপলোড করা ভিডিও</h3><div id="vl"></div></div>
+  </div>
+
+  <!-- Ads -->
+  <div class="pane" id="t-ads">
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="flex:1"><h3>রিওয়ার্ডেড বিজ্ঞাপন (SDK)</h3><p class="hint" style="margin:0">চালু: ভিডিও আনলকে বিজ্ঞাপন দেখাবে।</p></div>
+        <label class="sw"><input type="checkbox" id="adOn"><i></i></label>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+        <div style="flex:1"><h3>লিংক এড</h3><p class="hint" style="margin:0">চালু: ইউজার লিংকে ঢুকে ফিরে এলে ৫ সেকেন্ড কাউন্টডাউন শেষে এড গণনা হবে।</p></div>
+        <label class="sw"><input type="checkbox" id="lkOn"><i></i></label>
+      </div>
+      <label>লিংক এডের URL</label>
+      <input id="lkUrl" type="url" placeholder="https://...">
+      <button class="btn sec full" id="lkSave" style="margin-top:10px">লিংক সেভ করুন</button>
+      <p class="hint" style="margin-top:10px">দুটো সুইচ একসাথে চালু থাকলে এড পর্যায়ক্রমে আসবে: ১ম রিওয়ার্ডেড বিজ্ঞাপন, ২য় লিংক এড, ৩য় বিজ্ঞাপন, ৪র্থ লিংক এড... দুটোই বন্ধ থাকলে সব ভিডিও ফ্রি।</p>
+      <label style="margin-top:18px">সাধারণ সেটিং: কয়টি বিজ্ঞাপন দেখতে হবে? (১–১০)</label>
+      <input id="adN" type="number" min="1" max="10" placeholder="যেমন: 2">
+      <p class="hint" style="margin-top:6px">যে ভিডিওতে আলাদা সংখ্যা দেওয়া নেই, সেগুলোতে এই সংখ্যা কাজ করবে।</p>
+      <button class="btn full" id="adSave">সংখ্যা সেভ করুন</button>
+    </div>
+    <div class="card">
+      <h3>ব্যানার বিজ্ঞাপন কোড</h3>
+      <p class="hint">অ্যাড নেটওয়ার্কের পুরো ব্যানার কোড পেস্ট করুন (atOptions + invoke.js)। সাইজ অটো ধরে নেবে।</p>
+      <textarea id="aBanner" placeholder="<script>atOptions = {...}</script><script src=...invoke.js></script>"></textarea>
+      <button class="btn full" data-save="bannerCode" data-from="aBanner">সেভ করুন</button>
+    </div>
+    <div class="card">
+      <h3>ভিডিও দেখার বিজ্ঞাপন (Rewarded)</h3>
+      <p class="hint">ভিডিও আনলক করার আগে যে অ্যাড চলে। SDK স্ক্রিপ্ট ট্যাগ পেস্ট করুন, যেমন: &lt;script src="…sdk.js" data-zone="…" data-sdk="show_…"&gt;&lt;/script&gt;</p>
+      <textarea id="aReward" placeholder='<script src="https://libtl.com/sdk.js" data-zone="10107196" data-sdk="show_10107196"></script>'></textarea>
+      <button class="btn full" data-save="rewardCode" data-from="aReward">সেভ করুন</button>
+    </div>
+    <div class="card">
+      <h3>অতিরিক্ত স্ক্রিপ্ট (Social Bar / Native)</h3>
+      <p class="hint">পুরো অ্যাপে একবার চলবে। দরকার না হলে খালি রাখুন।</p>
+      <textarea id="aExtra" placeholder='<script src="https://...js"></script>'></textarea>
+      <button class="btn full" data-save="extraCode" data-from="aExtra">সেভ করুন</button>
+    </div>
+  </div>
+
+  <!-- Bot -->
+  <div class="pane" id="t-bot">
+    <div class="card">
+      <h3>টেলিগ্রাম বট / মিনি অ্যাপ লিংক</h3>
+      <p class="hint">ইউজার অ্যাপ থেকে শেয়ার করলে এই লিংক দিয়ে ভিডিওর লিংক তৈরি হবে। ক্লিক করলে বটের মিনি অ্যাপে ওই ভিডিওতে চলে যাবে।</p>
+      <label>বট লিংক</label>
+      <input id="bLink" placeholder="https://t.me/YourBot/app  অথবা  @YourBot">
+      <p class="hint" style="margin-top:10px">উদাহরণ শেয়ার লিংক: <span id="bEx" style="color:var(--cy)">—</span></p>
+      <button class="btn full" id="bSave">সেভ করুন</button>
+    </div>
+    <div class="card"><h3>সেটআপ (একবার)</h3>
+      <p class="hint">১) @BotFather → /newapp (বা /mybots → Bot Settings → Configure Mini App)<br>২) Web App URL-এ আপনার ইউজার অ্যাপের (index.html) লিংক দিন<br>৩) যে লিংক পাবেন (t.me/বট/শর্টনেম) সেটা এখানে সেভ করুন</p></div>
+  </div>
+
+  <!-- Users -->
+  <div class="pane" id="t-users">
+    <div class="card"><h3>ইউজার তালিকা</h3><p class="hint" id="uHint"></p><div id="ul"></div></div>
+  </div>
+</div>
+
+<div id="toastBox"></div>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCMpQdz4AqKtIGnHzZROF4libEghCDotzU",
+  authDomain: "bd-tool-box.firebaseapp.com",
+  databaseURL: "https://bd-tool-box-default-rtdb.firebaseio.com",
+  projectId: "bd-tool-box",
+  storageBucket: "bd-tool-box.firebasestorage.app",
+  messagingSenderId: "283895548337",
+  appId: "1:283895548337:web:c91c383d142e4889a39590"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database(), au = firebase.auth();
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fmt(n){ n = Number(n)||0; const c=(v,u)=>(Math.floor(v*10)/10).toString().replace(/\.0$/,'')+u;
+  return n>=1e9?c(n/1e9,'B'):n>=1e6?c(n/1e6,'M'):n>=1e3?c(n/1e3,'K'):String(n); }
+function toast(m){ const e=document.createElement('div'); e.className='toast'; e.textContent=m; $('#toastBox').appendChild(e); setTimeout(()=>e.remove(),2600); }
+
+/* ---------- Auth ---------- */
+let started = false;
+au.onAuthStateChanged(u => {
+  $('#login').hidden = !!u; $('#panel').hidden = !u;
+  if (u){ $('#who').textContent = u.email; if(!started){ started = true; start(); } }
+});
+$('#lf').addEventListener('submit', e => {
+  e.preventDefault(); $('#err').textContent = '';
+  au.signInWithEmailAndPassword($('#em').value.trim(), $('#pw').value).catch(() => { $('#err').textContent = 'ইমেইল বা পাসওয়ার্ড ভুল'; });
+});
+$('#out').addEventListener('click', () => au.signOut());
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tab,.pane').forEach(x => x.classList.remove('on'));
+  b.classList.add('on'); $('#t-'+b.dataset.t).classList.add('on');
+}));
+
+/* ---------- Videos ---------- */
+let VIDS = [], editing = null;
+const cleanVid = v => { v = String(v||'').trim(); const m = /<(?:iframe|video|source)[^>]*?\ssrc\s*=\s*["']([^"']+)["']/i.exec(v); return m ? m[1].trim() : v; };
+const vimeoId = v => { v = cleanVid(v); const m = /^(\d{6,})$/.exec(v) || /vimeo\.com\/(?:video\/|channels\/[^/]+\/|groups\/[^/]+\/videos\/)?(\d+)/i.exec(v); return m ? m[1] : ''; };
+const autoThumb = v => { const i = vimeoId(v); return i ? `https://vumbnail.com/${i}_large.jpg` : ''; };
+function updPrev(){
+  const h = $('#vh').value.trim(), p = $('#prev');
+  const src = h || autoThumb($('#vc').value);
+  if (src){ p.src = src; p.style.display = 'block'; } else p.style.display = 'none';
+}
+$('#vc').addEventListener('input', updPrev); $('#vh').addEventListener('input', updPrev);
+
+/* প্রতি ভিডিওর বিজ্ঞাপন সংখ্যা: খালি = সাধারণ সেটিং, ০ = ফ্রি, ১–১০ = নির্দিষ্ট সংখ্যা */
+const adTag = v => v.ads == null ? '<span class="tag">সাধারণ</span>' : Number(v.ads) === 0 ? '<span class="tag free">ফ্রি</span>' : `<span class="tag">${esc(v.ads)}টি এড</span>`;
+
+function resetForm(){
+  editing = null; $('#vf').reset(); $('#prev').style.display = 'none';
+  $('#fTitle').textContent = 'নতুন ভিডিও আপলোড'; $('#vs').textContent = '⬆ আপলোড করুন'; $('#vx').hidden = true;
+}
+$('#vx').addEventListener('click', resetForm);
+
+$('#vf').addEventListener('submit', async e => {
+  e.preventDefault();
+  const d = { title:$('#vt').value.trim(), vid:cleanVid($('#vc').value), thumb:$('#vh').value.trim(), nosb:$('#vn').checked, ratio:$('#vr').value };
+  if (!d.title || !d.vid) return;
+  const a = $('#vad').value.trim();
+  if (a === '') d.ads = null;
+  else { const n = parseInt(a); if (isNaN(n) || n < 0 || n > 10) return toast('⚠️ বিজ্ঞাপন সংখ্যা ০ থেকে ১০ এর মধ্যে দিন'); d.ads = n; }
+  if (!d.thumb) d.thumb = autoThumb(d.vid);
+  if (!d.thumb) return toast('⚠️ এই ভিডিওর জন্য থাম্বনেইল লিংক দিন');
+  $('#vs').disabled = true;
+  try {
+    if (editing){ await db.ref('videos/'+editing).update(d); toast('✅ আপডেট হয়েছে'); }
+    else { d.views = 0; d.ts = Date.now(); await db.ref('videos').push(d); toast('✅ আপলোড হয়েছে'); }
+    resetForm();
+  } catch(err){ toast('❌ ব্যর্থ: ' + (err.code === 'PERMISSION_DENIED' ? 'পারমিশন নেই (Rules চেক করুন)' : err.message)); }
+  $('#vs').disabled = false;
+});
+
+function renderVideos(){
+  $('#sV').textContent = VIDS.length;
+  $('#sW').textContent = fmt(VIDS.reduce((a,v)=>a+(v.views||0),0));
+  $('#vl').innerHTML = VIDS.length ? VIDS.map(v => `
+    <div class="vrow"><img src="${esc(v.thumb)}" alt="">
+      <div class="t"><h4>${esc(v.title)}</h4><small>👁 ${fmt(v.views)}</small>${adTag(v)}</div>
+      <button class="ib" data-edit="${esc(v.id)}" aria-label="এডিট">✏️</button>
+      <button class="ib del" data-del="${esc(v.id)}" aria-label="ডিলিট">🗑️</button></div>`).join('')
+    : '<div class="empty">📭 এখনো কোনো ভিডিও নেই। উপরের ফর্ম থেকে প্রথম ভিডিও আপলোড করুন।</div>';
+}
+$('#vl').addEventListener('click', async e => {
+  const ed = e.target.closest('[data-edit]'), dl = e.target.closest('[data-del]');
+  if (ed){
+    const v = VIDS.find(x => x.id === ed.dataset.edit); if (!v) return;
+    editing = v.id; $('#vt').value = v.title; $('#vc').value = v.vid; $('#vh').value = v.thumb || ''; $('#vn').checked = !!v.nosb; $('#vr').value = v.ratio || '';
+    $('#vad').value = v.ads == null ? '' : v.ads;
+    $('#fTitle').textContent = 'ভিডিও এডিট করুন'; $('#vs').textContent = '💾 আপডেট করুন'; $('#vx').hidden = false;
+    updPrev(); scrollTo({top:0, behavior:'smooth'});
+  }
+  if (dl){
+    const v = VIDS.find(x => x.id === dl.dataset.del); if (!v) return;
+    if (!confirm(`"${v.title}" ভিডিওটি ডিলিট করবেন?`)) return;
+    try { await db.ref('videos/'+v.id).remove(); toast('🗑️ ডিলিট হয়েছে'); if (editing === v.id) resetForm(); }
+    catch(err){ toast('❌ ডিলিট হয়নি'); }
+  }
+});
+
+/* ---------- Settings ---------- */
+const fields = { bannerCode:'aBanner', rewardCode:'aReward', extraCode:'aExtra' };
+function normBot(b){ b = (b||'').trim(); if (b[0]==='@') b = 'https://t.me/'+b.slice(1); return b.replace(/[?#].*$/,'').replace(/\/$/,''); }
+function updEx(){ const b = normBot($('#bLink').value); $('#bEx').textContent = b ? `${b}?startapp=ভিডিও_আইডি` : '—'; }
+$('#bLink').addEventListener('input', updEx);
+
+document.querySelectorAll('[data-save]').forEach(btn => btn.addEventListener('click', async () => {
+  try { await db.ref('settings/'+btn.dataset.save).set($('#'+btn.dataset.from).value.trim()); toast('✅ সেভ হয়েছে'); }
+  catch(e){ toast('❌ সেভ হয়নি (Rules চেক করুন)'); }
+}));
+$('#bSave').addEventListener('click', async () => {
+  const b = normBot($('#bLink').value);
+  if (b && !/^https:\/\/t\.me\/[A-Za-z0-9_]{4,}/.test(b)) return toast('⚠️ সঠিক বট লিংক দিন');
+  try { await db.ref('settings/botLink').set(b); $('#bLink').value = b; updEx(); toast('✅ বট লিংক সেভ হয়েছে'); }
+  catch(e){ toast('❌ সেভ হয়নি (Rules চেক করুন)'); }
+});
+
+/* ---------- বিজ্ঞাপন সুইচ ---------- */
+$('#adOn').addEventListener('change', e => {
+  db.ref('settings/adsOn').set(e.target.checked)
+    .then(() => toast(e.target.checked ? '📢 রিওয়ার্ডেড বিজ্ঞাপন চালু' : '🚫 রিওয়ার্ডেড বিজ্ঞাপন বন্ধ'))
+    .catch(() => toast('❌ সেভ হয়নি (Rules চেক করুন)'));
+});
+$('#lkOn').addEventListener('change', e => {
+  const on = e.target.checked;
+  if (on && !/^https?:\/\//i.test($('#lkUrl').value.trim())){ e.target.checked = false; return toast('⚠️ আগে লিংক এডের URL দিয়ে সেভ করুন'); }
+  db.ref('settings/linkOn').set(on).then(() => toast(on ? '🔗 লিংক এড চালু' : '🚫 লিংক এড বন্ধ')).catch(() => toast('❌ সেভ হয়নি (Rules চেক করুন)'));
+});
+$('#lkSave').addEventListener('click', async () => {
+  const u = $('#lkUrl').value.trim();
+  if (u && !/^https?:\/\//i.test(u)) return toast('⚠️ সঠিক URL দিন (https://...)');
+  try { await db.ref('settings/linkUrl').set(u); toast('✅ লিংক সেভ হয়েছে'); } catch(e){ toast('❌ সেভ হয়নি (Rules চেক করুন)'); }
+});
+$('#adSave').addEventListener('click', async () => {
+  const n = parseInt($('#adN').value);
+  if (!(n >= 1 && n <= 10)) return toast('⚠️ ১ থেকে ১০ এর মধ্যে সংখ্যা দিন');
+  try { await db.ref('settings/adCount').set(n); toast('✅ সেভ হয়েছে'); } catch(e){ toast('❌ সেভ হয়নি (Rules চেক করুন)'); }
+});
+
+/* ---------- Start listeners ---------- */
+function start(){
+  db.ref('videos').on('value', s => {
+    const o = s.val() || {};
+    VIDS = Object.keys(o).map(k => Object.assign({id:k}, o[k])).sort((a,b)=>(b.ts||0)-(a.ts||0));
+    renderVideos();
+  });
+  db.ref('settings').once('value').then(s => {
+    const c = s.val() || {};
+    Object.keys(fields).forEach(k => { $('#'+fields[k]).value = c[k] || ''; });
+    $('#bLink').value = c.botLink || ''; updEx();
+    $('#lkOn').checked = c.linkOn === true; $('#lkUrl').value = c.linkUrl || ''; $('#adOn').checked = c.adsOn !== false; $('#adN').value = c.adCount || 1;
+  });
+  db.ref('users').on('value', s => {
+    const o = s.val() || {}, list = Object.keys(o).map(k => Object.assign({id:k}, o[k])).sort((a,b)=>(b.lastSeen||0)-(a.lastSeen||0));
+    $('#sU').textContent = fmt(list.length);
+    $('#uHint').textContent = `মোট ${list.length} জন`;
+    $('#ul').innerHTML = list.map(u => `
+      <div class="urow"><div class="av">${u.photo ? `<img src="${esc(u.photo)}" alt="" loading="lazy">` : esc((u.name||'?')[0])}</div>
+      <div style="flex:1;min-width:0"><b style="font-size:14px">${esc(u.name||'নামহীন')}</b><small>${u.username ? '@'+esc(u.username)+' · ' : ''}${esc(u.id)}</small></div>
+      <small>${u.lastSeen ? new Date(u.lastSeen).toLocaleDateString('bn-BD') : ''}</small></div>`).join('') || '<div class="empty">এখনো কোনো ইউজার নেই</div>';
+  }, () => { $('#uHint').textContent = 'ইউজার লিস্ট পড়ার পারমিশন নেই (Rules চেক করুন)'; });
+}
+</script>
+</body>
+</html>
